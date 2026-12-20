@@ -1,0 +1,170 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { usePortal } from "@/components/providers/PortalProviders";
+import { getCopy } from "@/messages/dictionary";
+
+export function HeroCarousel() {
+  const { locale } = usePortal();
+  const copy = getCopy(locale);
+  const slides = copy.hero.slides;
+
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % slides.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [paused, slides.length]);
+
+  const current = slides[index];
+  const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length);
+  const next = () => setIndex((i) => (i + 1) % slides.length);
+
+  return (
+    <section
+      className="relative overflow-hidden bg-navy-900 text-white"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      aria-roledescription="carousel"
+      aria-label={locale === "hi" ? "मुख्य झलकियाँ" : "Featured highlights"}
+    >
+      {/* Subtle geometric split inspired by Apna Dal (S) emblem */}
+      <div
+        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] bg-navy-800/80 lg:block"
+        style={{ clipPath: "polygon(16% 0, 100% 0, 100% 100%, 0% 100%)" }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute right-0 top-0 h-1.5 w-full bg-saffron-500/90"
+        aria-hidden="true"
+      />
+
+      <div className="relative mx-auto grid max-w-[1240px] items-center gap-6 px-4 pt-8 pb-16 sm:px-6 lg:min-h-[500px] lg:grid-cols-12 lg:gap-8 lg:py-0">
+        {/* Left: Editorial Copy */}
+        <div className="order-2 lg:order-1 lg:col-span-6 lg:py-14">
+          <div className="mb-4 inline-flex items-center rounded-full border border-saffron-500/50 bg-saffron-500/15 px-3.5 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
+            {current.badge}
+          </div>
+
+          <h1 className="text-[clamp(1.9rem,4vw,3.1rem)] font-bold leading-[1.22] tracking-tight text-white">
+            {current.title}
+          </h1>
+
+          <p className="mt-3 text-base font-semibold text-[#FFBE7D] sm:text-lg">
+            {current.subtitle}
+          </p>
+
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+            {current.body}
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <Link
+              href={current.primaryHref}
+              className="rounded-lg bg-saffron-500 px-6 py-3 text-sm font-bold text-navy-950 shadow-sm hover:bg-[#FF8C26] transition-colors"
+            >
+              {current.primaryCta}
+            </Link>
+            <Link
+              href={current.secondaryHref}
+              className="rounded-lg border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+            >
+              {current.secondaryCta}
+            </Link>
+          </div>
+
+          {/* Carousel Controls */}
+          <div className="mt-8 flex items-center gap-3">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Slide selector">
+              {slides.map((s, i) => (
+                <button
+                  key={s.title}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={`Slide ${i + 1}`}
+                  onClick={() => setIndex(i)}
+                  className={`h-2.5 rounded-full transition-all ${
+                    i === index ? "w-8 bg-saffron-500" : "w-2.5 bg-white/35 hover:bg-white/60"
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="ml-2 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={prev}
+                aria-label={locale === "hi" ? "पिछली स्लाइड" : "Previous slide"}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white hover:bg-white/15"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={next}
+                aria-label={locale === "hi" ? "अगली स्लाइड" : "Next slide"}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white hover:bg-white/15"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaused((p) => !p)}
+                aria-label={paused ? "Resume autoplay" : "Pause autoplay"}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white hover:bg-white/15"
+              >
+                {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Visual Stage */}
+        <div className="order-1 flex items-end justify-center lg:order-2 lg:col-span-6 lg:self-end lg:justify-end lg:pb-10">
+          {index === 0 ? (
+            <div className="relative aspect-[1026/525] w-full max-w-[660px]">
+              <Image
+                src="/images/candidate/saroj-trio-hero-v5.webp"
+                alt={
+                  locale === "hi"
+                    ? "प्रधानमंत्री श्री नरेंद्र मोदी, विधायक श्रीमती सरोज कुरील और मुख्यमंत्री श्री योगी आदित्यनाथ"
+                    : "PM Narendra Modi, MLA Smt. Saroj Kureel, and UP CM Yogi Adityanath"
+                }
+                fill
+                sizes="(max-width: 1024px) 100vw, 660px"
+                className="object-contain object-bottom drop-shadow-[0_14px_30px_rgba(0,0,0,0.35)]"
+                priority
+              />
+            </div>
+          ) : (
+            <div className="w-full py-4 lg:py-10">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-saffron-500/60 shadow-2xl">
+                <Image
+                  src={
+                    index === 1
+                      ? "/images/gallery/with-cm-yogi.webp"
+                      : "/images/gallery/ghatampur-meeting-sep2026.webp"
+                  }
+                  alt={current.subtitle}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 480px"
+                  className="object-cover object-top"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
