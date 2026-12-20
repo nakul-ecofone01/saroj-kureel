@@ -45,7 +45,7 @@ export const SITE_CONFIG = {
     phoneDisplay: "+91 05115-XXXXXX",
     phoneHref: "tel:+9105115000000",
     whatsappNumber: "910000000000",
-    email: "office@sarojkureel.in",
+    email: "Office@sarojkreel.com",
     officeAddress: {
       hi: "विधायक जनसंपर्क कार्यालय, घाटमपुर, कानपुर नगर, उत्तर प्रदेश (अंतिम सत्यापित पता अपडेट हेतु)",
       en: "MLA Public Outreach Office, Ghatampur, Kanpur Nagar, Uttar Pradesh (pending final verified address)",
