@@ -20,7 +20,7 @@ export const UI_COPY = {
     hero: {
       slides: [
         {
-          badge: "218 घाटमपुर (SC) • अपना दल (सोनेलाल)",
+          badge: "218 घाटमपुर (SC) • अपना दल (एस)",
           title: "जनसेवा, विश्वास और समग्र विकास",
           subtitle: "श्रीमती सरोज कुरील — माननीय विधायक, घाटमपुर, कानपुर नगर",
           body: "घाटमपुर नगर, भीतरगांव और ग्रामीण क्षेत्र के प्रत्येक नागरिक की आवाज़ को उत्तर प्रदेश विधानसभा और शासन स्तर तक पहुँचाने का संकल्प।",
@@ -75,7 +75,7 @@ export const UI_COPY = {
       eyebrow: "आपकी विधायक",
       heading: "श्रीमती सरोज कुरील",
       lead: "18वीं उत्तर प्रदेश विधानसभा में 218 घाटमपुर (अनुसूचित जाति) विधानसभा क्षेत्र का प्रतिनिधित्व करते हुए श्रीमती सरोज कुरील जनसेवा, सामाजिक न्याय और बुनियादी विकास के लिए प्रतिबद्ध हैं।",
-      body: "अपना दल (सोनेलाल) के जनप्रतिनिधि के रूप में वे ग्रामीण व नगरीय क्षेत्रों की आवश्यकताओं को विधानसभा सत्र और संबंधित विभागों तक मजबूती से रखती हैं।",
+      body: "अपना दल (एस) के जनप्रतिनिधि के रूप में वे ग्रामीण व नगरीय क्षेत्रों की आवश्यकताओं को विधानसभा सत्र और संबंधित विभागों तक मजबूती से रखती हैं।",
       cta: "संपूर्ण परिचय एवं विधानसभा प्रोफाइल",
     },
     homeConstituency: {
@@ -96,7 +96,7 @@ export const UI_COPY = {
       viewAll: "सभी समाचार देखें",
     },
     partyStrip: {
-      heading: "अपना दल (सोनेलाल) — नेतृत्व एवं विचारधारा",
+      heading: "अपना दल (एस) — नेतृत्व एवं विचारधारा",
       body: "डॉ. सोनेलाल पटेल जी द्वारा 1995 में स्थापित सामाजिक न्याय, समता, किसान सशक्तिकरण और संवैधानिक मूल्यों की विचारधारा से प्रेरित।",
       cta: "पार्टी नेतृत्व पृष्ठ देखें",
     },
@@ -105,14 +105,14 @@ export const UI_COPY = {
       sub: "ताज़ा घोषणाओं, कार्यक्रमों और जनसंवाद के लिए आधिकारिक माध्यमों से जुड़ें।",
     },
     footer: {
-      aboutLine: "माननीय विधायक, 218 घाटमपुर (SC), कानपुर नगर, उत्तर प्रदेश — अपना दल (सोनेलाल)।",
+      aboutLine: "माननीय विधायक, 218 घाटमपुर (SC), कानपुर नगर, उत्तर प्रदेश — अपना दल (एस)।",
       quickLinks: "मुख्य अनुभाग",
       citizenDesk: "नागरिक सेवा केंद्र",
       officeTitle: "जनसंपर्क कार्यालय",
       privacy: "गोपनीयता नीति",
       disclaimer: "अस्वीकरण",
       copyright: "श्रीमती सरोज कुरील — आधिकारिक जनप्रतिनिधि पोर्टल।",
-      sampleNote: "संपर्क पता, फ़ोन व कुछ फोटो कैप्शन लॉन्च से पूर्व सत्यापन हेतु ड्राफ्ट स्थिति में हैं।",
+      sampleNote: "कुछ फोटो कैप्शन एवं दिनांक लॉन्च से पूर्व सत्यापन हेतु ड्राफ्ट स्थिति में हैं।",
     },
     mobileBar: {
       call: "कॉल करें",
@@ -139,7 +139,7 @@ export const UI_COPY = {
     hero: {
       slides: [
         {
-          badge: "218 Ghatampur (SC) • Apna Dal (Sonelal)",
+          badge: "218 Ghatampur (SC) • Apna Dal (S)",
           title: "Public Service, Trust & Inclusive Growth",
           subtitle: "Smt. Saroj Kureel — MLA, Ghatampur, Kanpur Nagar",
           body: "Dedicated to voicing the everyday priorities of Ghatampur town, Bhitargaon, and surrounding rural communities in the Uttar Pradesh Legislative Assembly.",
@@ -194,7 +194,7 @@ export const UI_COPY = {
       eyebrow: "Your Representative",
       heading: "Smt. Saroj Kureel",
       lead: "Representing the 218 Ghatampur (SC) constituency in the 18th Uttar Pradesh Legislative Assembly, Smt. Saroj Kureel focuses on accessible governance, social justice, and rural infrastructure.",
-      body: "As an MLA from Apna Dal (Sonelal), she works to take citizen petitions from villages and wards directly to the Assembly floor and concerned departments.",
+      body: "As an MLA from Apna Dal (S), she works to take citizen petitions from villages and wards directly to the Assembly floor and concerned departments.",
       cta: "Read Full Profile & Mandate",
     },
     homeConstituency: {
@@ -215,7 +215,7 @@ export const UI_COPY = {
       viewAll: "View all news",
     },
     partyStrip: {
-      heading: "Apna Dal (Sonelal) — Leadership & Ideology",
+      heading: "Apna Dal (S) — Leadership & Ideology",
       body: "Inspired by the vision of founder Dr. Sonelal Patel (est. 1995) — social justice, equality, farmer empowerment, and constitutional democracy.",
       cta: "Visit Party Leadership Page",
     },
@@ -224,14 +224,14 @@ export const UI_COPY = {
       sub: "Follow official updates, speeches, and constituency announcements across channels.",
     },
     footer: {
-      aboutLine: "Member of Legislative Assembly, 218 Ghatampur (SC), Kanpur Nagar, Uttar Pradesh — Apna Dal (Sonelal).",
+      aboutLine: "Member of Legislative Assembly, 218 Ghatampur (SC), Kanpur Nagar, Uttar Pradesh — Apna Dal (S).",
       quickLinks: "Quick Links",
       citizenDesk: "Citizen Desk",
       officeTitle: "Constituency Office",
       privacy: "Privacy Policy",
       disclaimer: "Disclaimer",
       copyright: "Smt. Saroj Kureel — Official Constituency Portal.",
-      sampleNote: "Office address, phone, and selected photo captions are draft placeholders pending final office verification.",
+      sampleNote: "Selected photo captions and dates are draft placeholders pending final office verification.",
     },
     mobileBar: {
       call: "Call Office",

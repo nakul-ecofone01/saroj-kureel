@@ -86,8 +86,8 @@ export default function ContactPage() {
             </p>
             <div className="rounded-xl bg-saffron-50 border border-saffron-100 p-4 text-xs text-text-secondary leading-relaxed">
               {locale === "hi"
-                ? "लॉन्च से पहले कृपया सत्यापित कार्यालय पता, हेल्पलाइन नंबर, WhatsApp नंबर एवं आधिकारिक सोशल मीडिया लिंक src/data/site.ts में अपडेट करें।"
-                : "Before production launch, replace the placeholder office address, helpline number, WhatsApp number, and social URLs in src/data/site.ts."}
+                ? "जनसंपर्क एवं भेंट के लिए कृपया कार्यालय समय में फोन (+91 97938 85730) या WhatsApp पर संपर्क करें अथवा ऑनलाइन भेंट अनुरोध दर्ज करें।"
+                : "For public outreach and meetings, please reach the office during visiting hours on +91 97938 85730 (Call/WhatsApp) or submit an online appointment request."}
             </div>
           </div>
         </div>

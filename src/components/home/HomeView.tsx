@@ -317,7 +317,7 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* Compact NDA & Apna Dal (Sonelal) Leadership Strip */}
+      {/* Compact NDA & Apna Dal (S) Leadership Strip */}
       <section className="bg-navy-900 text-white py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 space-y-10">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -349,7 +349,7 @@ export function HomeView() {
                 </div>
               </div>
               <h2 className="mt-4 text-2xl font-bold leading-snug sm:text-3xl">
-                {locale === "hi" ? "NDA शीर्ष मार्गदर्शन एवं अपना दल (सोनेलाल) नेतृत्व" : "NDA Guidance & Apna Dal (Sonelal) Leadership"}
+                {locale === "hi" ? "NDA शीर्ष मार्गदर्शन एवं अपना दल (एस) नेतृत्व" : "NDA Guidance & Apna Dal (S) Leadership"}
               </h2>
               <p className="mt-2.5 text-sm text-white/85 leading-relaxed sm:text-base">
                 {copy.partyStrip.body}

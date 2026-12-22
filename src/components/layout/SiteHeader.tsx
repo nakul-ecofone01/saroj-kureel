@@ -119,28 +119,15 @@ export function SiteHeader() {
       {/* Main Navigation Bar */}
       <div className="mx-auto flex max-w-[1240px] items-center justify-between px-4 py-3 sm:px-6" ref={navRef}>
         <Link href="/" className="flex items-center gap-2.5 group shrink-0 sm:gap-3">
-          <div className="flex items-center gap-1.5 shrink-0">
-            <div className="relative h-10 w-10 sm:h-11 sm:w-11">
-              <Image
-                src="/images/brand/apna-dal-logo.webp"
-                alt={SITE_CONFIG.party[locale]}
-                fill
-                sizes="44px"
-                className="object-contain"
-                priority
-              />
-            </div>
-            <span className="h-6 w-px bg-border-subtle" aria-hidden="true" />
-            <div className="relative h-9 w-9 rounded-full bg-white p-0.5 ring-1 ring-border-subtle sm:h-10 sm:w-10">
-              <Image
-                src="/images/brand/bjp-logo.webp"
-                alt={locale === "hi" ? "भारतीय जनता पार्टी (भाजपा)" : "Bharatiya Janata Party (BJP)"}
-                fill
-                sizes="40px"
-                className="object-contain p-0.5"
-                priority
-              />
-            </div>
+          <div className="relative h-10 w-10 shrink-0 sm:h-11 sm:w-11">
+            <Image
+              src="/images/brand/apna-dal-logo.webp"
+              alt={SITE_CONFIG.party[locale]}
+              fill
+              sizes="44px"
+              className="object-contain"
+              priority
+            />
           </div>
           <div className="leading-tight">
             <div className="text-sm font-bold text-navy-900 group-hover:text-saffron-700 transition-colors sm:text-lg">

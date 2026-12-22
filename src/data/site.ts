@@ -30,25 +30,24 @@ export const SITE_CONFIG = {
     en: "Akbarpur Lok Sabha Constituency",
   },
   party: {
-    hi: "अपना दल (सोनेलाल)",
-    en: "Apna Dal (Sonelal)",
+    hi: "अपना दल (एस)",
+    en: "Apna Dal (S)",
     shortHi: "अपना दल (एस)",
     shortEn: "Apna Dal (S)",
     founded: "1995",
-    symbolHi: "कप और प्लेट",
+    symbolHi: "कप प्लेट",
     symbolEn: "Cup & Saucer",
     allianceHi: "राष्ट्रीय जनतांत्रिक गठबंधन (NDA)",
     allianceEn: "National Democratic Alliance (NDA)",
   },
-  // Placeholder contact details — replace with verified office details before launch
   contact: {
-    phoneDisplay: "+91 05115-XXXXXX",
-    phoneHref: "tel:+9105115000000",
-    whatsappNumber: "910000000000",
+    phoneDisplay: "+91 97938 85730",
+    phoneHref: "tel:+919793885730",
+    whatsappNumber: "919793885730",
     email: "Office@sarojkreel.com",
     officeAddress: {
-      hi: "विधायक जनसंपर्क कार्यालय, घाटमपुर, कानपुर नगर, उत्तर प्रदेश (अंतिम सत्यापित पता अपडेट हेतु)",
-      en: "MLA Public Outreach Office, Ghatampur, Kanpur Nagar, Uttar Pradesh (pending final verified address)",
+      hi: "63D, आची मोहाल, घाटमपुर, कानपुर नगर, उत्तर प्रदेश",
+      en: "63D, Aachi Mohal, Ghatampur, Kanpur Nagar, Uttar Pradesh",
     },
     lucknowAddress: {
       hi: "उत्तर प्रदेश विधान भवन, लखनऊ - 226001",
@@ -82,7 +81,7 @@ export const SITE_CONFIG = {
   electoralHistory: [
     {
       year: "2022",
-      party: { hi: "अपना दल (सोनेलाल)", en: "Apna Dal (Sonelal)" },
+      party: { hi: "अपना दल (एस)", en: "Apna Dal (S)" },
       result: { hi: "विजयी — विधायक (218 घाटमपुर)", en: "Elected — MLA (218 Ghatampur)" },
       detail: {
         hi: "81,727 मतों (41.60%) के साथ 14,474 मतों के अंतर से विजय प्राप्त की।",

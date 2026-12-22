@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Scale, Sprout, GraduationCap, Shield, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
-import { PARTY_IDEOLOGY, PARTY_LEADERS, NDA_LEADERS } from "@/data/leaders";
+import { PARTY_IDEOLOGY, PARTY_LEADERS, NDA_LEADERS, PARTY_CONSTITUTION } from "@/data/leaders";
 import { SITE_CONFIG } from "@/data/site";
 
 const IDEOLOGY_ICONS = {
@@ -49,17 +49,18 @@ export default function PartyLeadershipPage() {
             </div>
             <div>
               <p className="text-sm font-semibold text-[#FFC58A]">
-                {SITE_CONFIG.party.allianceHi} • {locale === "hi" ? "स्थापना: 1995" : "Est. 1995"}
+                {locale === "hi" ? SITE_CONFIG.party.allianceHi : SITE_CONFIG.party.allianceEn} •{" "}
+                {locale === "hi" ? "स्थापना: 1995" : "Est. 1995"}
               </p>
               <h1 className="mt-1.5 text-3xl font-bold sm:text-4xl">
                 {locale === "hi"
-                  ? "अपना दल (सोनेलाल) — नेतृत्व एवं विचारधारा"
-                  : "Apna Dal (Sonelal) — Leadership & Ideology"}
+                  ? "अपना दल (एस) — नेतृत्व, परिचय एवं विचारधारा"
+                  : "Apna Dal (S) — Leadership, About & Ideology"}
               </h1>
               <p className="mt-2.5 max-w-2xl text-sm text-white/85 leading-relaxed sm:text-base">
                 {locale === "hi"
-                  ? "यह पृष्ठ अपना दल (सोनेलाल) के संस्थापक एवं वरिष्ठ राष्ट्रीय-राज्य नेतृत्व को समर्पित है, जिनके मार्गदर्शन में श्रीमती सरोज कुरील जी 218 घाटमपुर विधानसभा क्षेत्र में जनसेवा कर रही हैं।"
-                  : "This page presents the founder and senior leadership of Apna Dal (Sonelal), whose vision guides Smt. Saroj Kureel's public service in the 218 Ghatampur constituency."}
+                  ? "यह पृष्ठ अपना दल (एस) के संस्थापक, वरिष्ठ नेतृत्व, ध्वज प्रतीक एवं दल के उद्देश्य-सिद्धांतों को समर्पित है, जिनके मार्गदर्शन में श्रीमती सरोज कुरील जी 218 घाटमपुर विधानसभा क्षेत्र में जनसेवा कर रही हैं।"
+                  : "This page presents the founder, senior leadership, flag symbolism, and constitutional objectives of Apna Dal (S), guiding Smt. Saroj Kureel's public service in 218 Ghatampur."}
               </p>
             </div>
           </div>
@@ -120,7 +121,7 @@ export default function PartyLeadershipPage() {
             <span>{locale === "hi" ? "संस्थापक एवं शीर्ष नेतृत्व" : "Founder & Senior Leadership"}</span>
           </div>
           <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
-            {locale === "hi" ? "अपना दल (सोनेलाल) के प्रमुख व्यक्तित्व" : "Key Leaders of Apna Dal (Sonelal)"}
+            {locale === "hi" ? "अपना दल (एस) के प्रमुख व्यक्तित्व" : "Key Leaders of Apna Dal (S)"}
           </h2>
         </div>
 
@@ -177,25 +178,130 @@ export default function PartyLeadershipPage() {
         </div>
       </section>
 
-      {/* Party Flag & Ideology Section */}
-      <section className="bg-surface-muted py-14 lg:py-18 border-y border-border-subtle">
+      {/* Official Apna Dal (S) Flag, Constitution & Ideology Section */}
+      <section
+        id="constitution"
+        className="scroll-mt-24 bg-surface-muted py-14 lg:py-18 border-y border-border-subtle"
+      >
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
+              <div className="mb-2 inline-flex items-center gap-2 text-sm font-bold text-saffron-700">
+                <span className="h-0.5 w-6 bg-saffron-500" aria-hidden="true" />
+                <span>{locale === "hi" ? "अपना दल (एस) परिचय एवं संविधान" : "About Apna Dal (S) & Constitution"}</span>
+              </div>
               <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
-                {locale === "hi" ? "पार्टी के मूल सिद्धांत एवं ध्वज प्रतीक" : "Core Principles & Emblem"}
-              </h2>
-              <p className="mt-2 text-sm text-text-secondary sm:text-base">
                 {locale === "hi"
-                  ? "केसरिया रंग हमारी पहचान एवं ऊर्जा का तथा नीला रंग ज्ञान, शिक्षा और प्रगति की असीम संभावनाओं का प्रतीक है। चुनाव चिह्न: कप और प्लेट।"
-                  : "Saffron represents heritage and energy, while deep blue signifies knowledge, education, and limitless progress. Official election symbol: Cup and Saucer."}
-              </p>
+                  ? "दल का झण्डा, चुनाव चिन्ह, उद्देश्य एवं सिद्धांत"
+                  : "Party Flag, Election Symbol, Objectives & Principles"}
+              </h2>
             </div>
-            <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-white px-4 py-2.5">
+            <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-white px-4 py-2.5 shrink-0">
               <span className="h-5 w-5 rounded bg-saffron-500" aria-hidden="true" />
-              <span className="text-xs font-semibold text-navy-900">{locale === "hi" ? "केसरिया" : "Saffron"}</span>
+              <span className="text-xs font-semibold text-navy-900">{locale === "hi" ? "केसरिया (पहचान)" : "Saffron (Identity)"}</span>
               <span className="h-5 w-5 rounded bg-navy-900 ml-2" aria-hidden="true" />
-              <span className="text-xs font-semibold text-navy-900">{locale === "hi" ? "नीला" : "Deep Blue"}</span>
+              <span className="text-xs font-semibold text-navy-900">{locale === "hi" ? "नीला (ज्ञान व विज्ञान)" : "Blue (Knowledge & Science)"}</span>
+            </div>
+          </div>
+
+          {/* Visual Apna Dal (S) Flag Banner per Article 1, Section 2 */}
+          <figure className="mb-10 overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-sm">
+            <div className="relative h-[220px] w-full overflow-hidden sm:h-[310px] md:h-[380px]">
+              {/* Top 1/2 Saffron, Bottom 1/2 Deep Blue */}
+              <div className="flex h-full w-full flex-col" aria-hidden="true">
+                <div className="h-1/2 w-full bg-saffron-500" />
+                <div className="h-1/2 w-full bg-navy-900" />
+              </div>
+
+              {/* Left: Cup-Plate Election Symbol */}
+              <div className="absolute inset-y-0 left-0 z-10 flex w-1/2 items-center justify-center p-4 sm:p-8">
+                <div className="relative h-28 w-28 rounded-full bg-white p-1.5 shadow-lg ring-4 ring-white/85 sm:h-36 sm:w-36 md:h-44 md:w-44">
+                  <Image
+                    src="/images/brand/apna-dal-logo.webp"
+                    alt={
+                      locale === "hi"
+                        ? "अपना दल (एस) का चुनाव चिन्ह — कप प्लेट"
+                        : "Apna Dal (S) election symbol — Cup and Saucer"
+                    }
+                    fill
+                    sizes="(max-width: 640px) 112px, 176px"
+                    className="object-contain p-1"
+                    priority
+                  />
+                </div>
+              </div>
+
+              {/* Right: Founder Dr. Sonelal Patel */}
+              <div className="absolute inset-y-0 right-0 z-10 flex w-1/2 items-end justify-center px-3 pt-4 sm:px-6 sm:pt-6">
+                <div className="relative h-[196px] w-[220px] sm:h-[280px] sm:w-[320px] md:h-[344px] md:w-[390px]">
+                  <Image
+                    src="/images/leadership/sonelal-patel.webp"
+                    alt={
+                      locale === "hi"
+                        ? "डॉ. सोनेलाल पटेल — संस्थापक, अपना दल"
+                        : "Dr. Sonelal Patel — Founder, Apna Dal"
+                    }
+                    fill
+                    sizes="(max-width: 640px) 220px, 390px"
+                    className="object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.4)]"
+                    priority
+                  />
+                </div>
+              </div>
+            </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 bg-white px-5 py-3 text-xs font-medium text-text-secondary sm:text-sm">
+              <span>
+                {locale === "hi"
+                  ? "अपना दल (एस) ध्वज — ऊपर 1/2 केसरिया, नीचे 1/2 नीला • बाईं ओर चुनाव चिन्ह (कप प्लेट), दाहिनी ओर डॉ. सोनेलाल पटेल"
+                  : "Apna Dal (S) Flag — upper half saffron, lower half deep blue • Cup & Saucer symbol on left, Dr. Sonelal Patel on right"}
+              </span>
+              <a
+                href="https://apnadal.in/about"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-saffron-700 hover:text-navy-900 transition-colors"
+              >
+                {locale === "hi" ? "संदर्भ: apnadal.in" : "Reference: apnadal.in"}
+              </a>
+            </figcaption>
+          </figure>
+
+          {/* Article 1 & Article 2 Clauses */}
+          <div className="grid gap-6 lg:grid-cols-2 mb-10">
+            <div className="portal-card p-6 sm:p-7 border-t-4 border-t-saffron-500">
+              <h3 className="text-lg font-bold text-navy-900 sm:text-xl">
+                {PARTY_CONSTITUTION.article1Title[locale]}
+              </h3>
+              <div className="mt-4 divide-y divide-border-subtle">
+                {PARTY_CONSTITUTION.article1Clauses.map((clause) => (
+                  <div key={clause.id} className="py-4 first:pt-1 last:pb-0">
+                    <h4 className="text-sm font-bold text-saffron-700">
+                      {clause.label[locale]}
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-text-primary sm:text-[15px]">
+                      {clause.body[locale]}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="portal-card p-6 sm:p-7 border-t-4 border-t-navy-900">
+              <h3 className="text-lg font-bold text-navy-900 sm:text-xl">
+                {PARTY_CONSTITUTION.article2Title[locale]}
+              </h3>
+              <div className="mt-4 divide-y divide-border-subtle">
+                {PARTY_CONSTITUTION.article2Clauses.map((clause) => (
+                  <div key={clause.id} className="py-4 first:pt-1 last:pb-0">
+                    <h4 className="text-sm font-bold text-navy-900">
+                      {clause.label[locale]}
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed text-text-primary sm:text-[15px]">
+                      {clause.body[locale]}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 

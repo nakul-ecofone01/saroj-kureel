@@ -74,8 +74,8 @@ export default function AboutPage() {
               </p>
               <p className="mt-3 text-base text-text-secondary leading-relaxed">
                 {locale === "hi"
-                  ? "अपना दल (सोनेलाल) के सिद्धांतों — सामाजिक न्याय, समता और किसान-कल्याण — के अनुरूप वे सड़क, पेयजल, शिक्षा, स्वास्थ्य एवं सरकारी जनकल्याण योजनाओं को पात्र परिवारों तक पहुँचाने के लिए कार्य कर रही हैं।"
-                  : "Aligned with Apna Dal (Sonelal)'s core principles of social justice, equality, and rural welfare, she focuses on road connectivity, drinking water, education, healthcare outreach, and effective delivery of public schemes."}
+                  ? "अपना दल (एस) के सिद्धांतों — सामाजिक न्याय, समता और किसान-कल्याण — के अनुरूप वे सड़क, पेयजल, शिक्षा, स्वास्थ्य एवं सरकारी जनकल्याण योजनाओं को पात्र परिवारों तक पहुँचाने के लिए कार्य कर रही हैं।"
+                  : "Aligned with Apna Dal (S)'s core principles of social justice, equality, and rural welfare, she focuses on road connectivity, drinking water, education, healthcare outreach, and effective delivery of public schemes."}
               </p>
             </div>
 
@@ -160,10 +160,10 @@ export default function AboutPage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/party-leadership"
+                href="/party-leadership#constitution"
                 className="inline-flex items-center gap-2 rounded-lg border border-navy-900/25 px-5 py-2.5 text-sm font-semibold text-navy-900 hover:bg-surface-muted transition-colors"
               >
-                {locale === "hi" ? "अपना दल (सोनेलाल) नेतृत्व देखें" : "View Apna Dal (S) Leadership"}
+                {locale === "hi" ? "अपना दल (एस) नेतृत्व एवं संविधान देखें" : "View Apna Dal (S) Leadership & Constitution"}
               </Link>
             </div>
           </div>

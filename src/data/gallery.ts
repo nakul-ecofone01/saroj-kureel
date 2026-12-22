@@ -84,8 +84,8 @@ export const GALLERY_ITEMS: GalleryItem[] = [
       en: "With Apna Dal (S) National President Smt. Anupriya Patel",
     },
     caption: {
-      hi: "अपना दल (सोनेलाल) की राष्ट्रीय अध्यक्ष एवं केंद्रीय राज्य मंत्री श्रीमती अनुप्रिया पटेल जी को पुष्पगुच्छ भेंट कर संगठन एवं क्षेत्रीय विषयों पर चर्चा।",
-      en: "Presenting a floral bouquet to Apna Dal (Sonelal) National President and Union MoS Smt. Anupriya Patel.",
+      hi: "अपना दल (एस) की राष्ट्रीय अध्यक्ष एवं केंद्रीय राज्य मंत्री श्रीमती अनुप्रिया पटेल जी को पुष्पगुच्छ भेंट कर संगठन एवं क्षेत्रीय विषयों पर चर्चा।",
+      en: "Presenting a floral bouquet to Apna Dal (S) National President and Union MoS Smt. Anupriya Patel.",
     },
     aspect: "square",
     featured: true,

@@ -51,8 +51,8 @@ export default function GalleryPage() {
           </h1>
           <p className="mt-2 text-sm text-white/85 sm:text-base">
             {locale === "hi"
-              ? "उत्तर प्रदेश विधानसभा, घाटमपुर जनसंवाद, अपना दल (सोनेलाल) नेतृत्व एवं NDA वरिष्ठ नेताओं के साथ प्रमुख क्षण।"
-              : "Curated photographs from UP Vidhan Sabha, Ghatampur outreach, Apna Dal (Sonelal) leadership, and NDA meetings."}
+              ? "उत्तर प्रदेश विधानसभा, घाटमपुर जनसंवाद, अपना दल (एस) नेतृत्व एवं NDA वरिष्ठ नेताओं के साथ प्रमुख क्षण।"
+              : "Curated photographs from UP Vidhan Sabha, Ghatampur outreach, Apna Dal (S) leadership, and NDA meetings."}
           </p>
         </div>
       </section>

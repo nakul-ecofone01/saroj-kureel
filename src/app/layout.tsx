@@ -23,18 +23,18 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.domain),
   title: {
-    default: "श्रीमती सरोज कुरील | विधायक 218 घाटमपुर (कानपुर नगर) — अपना दल (सोनेलाल)",
+    default: "श्रीमती सरोज कुरील | विधायक 218 घाटमपुर (कानपुर नगर) — अपना दल (एस)",
     template: "%s | श्रीमती सरोज कुरील — विधायक 218 घाटमपुर",
   },
   description:
-    "218 घाटमपुर (अनुसूचित जाति), कानपुर नगर की माननीय विधायक श्रीमती सरोज कुरील (अपना दल - सोनेलाल) का आधिकारिक पोर्टल। जनसमस्या दर्ज करें, भेंट का समय लें, विधानसभा एवं क्षेत्रीय अपडेट देखें।",
+    "218 घाटमपुर (अनुसूचित जाति), कानपुर नगर की माननीय विधायक श्रीमती सरोज कुरील (अपना दल - एस) का आधिकारिक पोर्टल। जनसमस्या दर्ज करें, भेंट का समय लें, विधानसभा एवं क्षेत्रीय अपडेट देखें।",
   openGraph: {
     type: "website",
     locale: "hi_IN",
     alternateLocale: "en_IN",
     title: "श्रीमती सरोज कुरील | विधायक 218 घाटमपुर, कानपुर नगर",
     description:
-      "अपना दल (सोनेलाल) विधायक श्रीमती सरोज कुरील का आधिकारिक जनसंपर्क एवं जनसेवा पोर्टल।",
+      "अपना दल (एस) विधायक श्रीमती सरोज कुरील का आधिकारिक जनसंपर्क एवं जनसेवा पोर्टल।",
     images: [{ url: "/images/brand/og-share.jpg", width: 1200, height: 630, alt: "Smt. Saroj Kureel, MLA 218 Ghatampur" }],
   },
   twitter: {
@@ -61,7 +61,7 @@ export default function RootLayout({
     jobTitle: "Member of Legislative Assembly (MLA), 218 Ghatampur (SC), Uttar Pradesh",
     memberOf: {
       "@type": "PoliticalParty",
-      name: "Apna Dal (Sonelal)",
+      name: "Apna Dal (S)",
     },
     workLocation: {
       "@type": "Place",

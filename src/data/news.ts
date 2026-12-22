@@ -27,12 +27,12 @@ export const NEWS_ITEMS: NewsItem[] = [
     content: {
       hi: [
         "दिनांक 23 सितम्बर 2026 (बुधवार) को घाटमपुर विधानसभा क्षेत्र के गेस्ट हाउस में माननीय कैबिनेट मंत्री श्री आशीष पटेल जी की गरिमामयी उपस्थिति में कार्यक्रम तैयारी एवं समीक्षा बैठक का सफल आयोजन किया गया।",
-        "बैठक में विधायक श्रीमती सरोज कुरील जी सहित अपना दल (सोनेलाल) के वरिष्ठ पदाधिकारी, सेक्टर प्रतिनिधि एवं बड़ी संख्या में कार्यकर्ता उपस्थित रहे।",
+        "बैठक में विधायक श्रीमती सरोज कुरील जी सहित अपना दल (एस) के वरिष्ठ पदाधिकारी, सेक्टर प्रतिनिधि एवं बड़ी संख्या में कार्यकर्ता उपस्थित रहे।",
         "बैठक के दौरान आगामी जनसंपर्क अभियानों, स्थानीय जनसमस्याओं के त्वरित निस्तारण तथा घाटमपुर एवं भीतरगांव ब्लॉक में संगठन को और अधिक सुदृढ़ बनाने पर विस्तार से चर्चा हुई।",
       ],
       en: [
         "On September 23, 2026, a program preparation and review meeting was conducted at the Guest House in Ghatampur Assembly constituency in the presence of Hon'ble UP Cabinet Minister Shri Ashish Patel.",
-        "MLA Smt. Saroj Kureel, senior Apna Dal (Sonelal) office bearers, and local workers participated actively in the session.",
+        "MLA Smt. Saroj Kureel, senior Apna Dal (S) office bearers, and local workers participated actively in the session.",
         "Discussions focused on upcoming public outreach programs, timely resolution of citizen grievances, and strengthening grassroots coordination across Ghatampur and Bhitargaon blocks.",
       ],
     },

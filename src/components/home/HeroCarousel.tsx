@@ -49,9 +49,47 @@ export function HeroCarousel() {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto grid max-w-[1240px] items-center gap-6 px-4 pt-8 pb-16 sm:px-6 lg:min-h-[500px] lg:grid-cols-12 lg:gap-8 lg:py-0">
+      <div className="relative mx-auto grid max-w-[1240px] items-center gap-5 px-4 pt-6 pb-16 sm:px-6 lg:min-h-[540px] lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-0 lg:pt-10 lg:pb-16">
+        {/* Top-left NDA Leadership Portraits (renders first on mobile & top-left on desktop) */}
+        <div className="order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-end">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 lg:mb-5 lg:justify-start">
+            {[
+              {
+                src: "/images/leadership/narendra-modi.webp",
+                name: locale === "hi" ? "श्री नरेंद्र मोदी" : "Shri Narendra Modi",
+                role: locale === "hi" ? "माननीय प्रधानमंत्री" : "Hon'ble PM",
+              },
+              {
+                src: "/images/leadership/yogi-adityanath.webp",
+                name: locale === "hi" ? "श्री योगी आदित्यनाथ" : "Shri Yogi Adityanath",
+                role: locale === "hi" ? "माननीय मुख्यमंत्री, उ.प्र." : "Hon'ble CM, UP",
+              },
+            ].map((leader) => (
+              <div
+                key={leader.src}
+                className="flex items-center gap-2 rounded-full border border-saffron-500/45 bg-navy-950/60 py-1 pl-1 pr-3 backdrop-blur-sm sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-3.5"
+              >
+                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-saffron-500 bg-white sm:h-14 sm:w-14">
+                  <Image
+                    src={leader.src}
+                    alt={`${leader.name} — ${leader.role}`}
+                    fill
+                    sizes="56px"
+                    className="object-cover object-top"
+                    priority
+                  />
+                </div>
+                <div className="leading-tight">
+                  <div className="text-[11px] font-bold text-white sm:text-sm">{leader.name}</div>
+                  <div className="text-[10px] font-medium text-[#FFC58A] sm:text-[11px]">{leader.role}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Left: Editorial Copy */}
-        <div className="order-2 lg:order-1 lg:col-span-6 lg:py-14">
+        <div className="order-3 lg:order-2 lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:self-start lg:pb-4">
           <div className="mb-4 inline-flex items-center rounded-full border border-saffron-500/50 bg-saffron-500/15 px-3.5 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
             {current.badge}
           </div>
@@ -130,21 +168,52 @@ export function HeroCarousel() {
         </div>
 
         {/* Right: Visual Stage */}
-        <div className="order-1 flex items-end justify-center lg:order-2 lg:col-span-6 lg:self-end lg:justify-end lg:pb-10">
+        <div className="order-2 flex items-end justify-center lg:order-3 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-end lg:justify-end">
           {index === 0 ? (
-            <div className="relative aspect-[1026/525] w-full max-w-[660px]">
-              <Image
-                src="/images/candidate/saroj-trio-hero-v5.webp"
-                alt={
-                  locale === "hi"
-                    ? "प्रधानमंत्री श्री नरेंद्र मोदी, विधायक श्रीमती सरोज कुरील और मुख्यमंत्री श्री योगी आदित्यनाथ"
-                    : "PM Narendra Modi, MLA Smt. Saroj Kureel, and UP CM Yogi Adityanath"
-                }
-                fill
-                sizes="(max-width: 1024px) 100vw, 660px"
-                className="object-contain object-bottom drop-shadow-[0_14px_30px_rgba(0,0,0,0.35)]"
-                priority
-              />
+            <div className="relative flex w-full max-w-[640px] flex-col items-center">
+              <div className="relative flex w-full items-end justify-center gap-1 sm:gap-2">
+                {/* Smt. Anupriya Patel — National President, Apna Dal (S) */}
+                <div className="flex w-[49%] shrink-0 flex-col items-center">
+                  <div className="relative h-[200px] w-full sm:h-[290px] lg:h-[360px]">
+                    <Image
+                      src="/images/leadership/anupriya-patel.webp"
+                      alt={
+                        locale === "hi"
+                          ? "श्रीमती अनुप्रिया पटेल — राष्ट्रीय अध्यक्ष, अपना दल (एस)"
+                          : "Smt. Anupriya Patel — National President, Apna Dal (S)"
+                      }
+                      fill
+                      sizes="(max-width: 640px) 49vw, (max-width: 1024px) 300px, 310px"
+                      className="object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.38)]"
+                      priority
+                    />
+                  </div>
+                  <div className="z-10 mt-1.5 whitespace-nowrap rounded-full border border-saffron-500/60 bg-navy-950/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#FFC58A] shadow-sm sm:px-3.5 sm:py-1 sm:text-xs">
+                    {locale === "hi" ? "श्रीमती अनुप्रिया पटेल" : "Smt. Anupriya Patel"}
+                  </div>
+                </div>
+
+                {/* Smt. Saroj Kureel — MLA, 218 Ghatampur */}
+                <div className="flex w-[53%] shrink-0 flex-col items-center -ml-3 sm:-ml-5 lg:-ml-6">
+                  <div className="relative h-[228px] w-full sm:h-[325px] lg:h-[405px]">
+                    <Image
+                      src="/images/candidate/saroj-hero-cutout.webp"
+                      alt={
+                        locale === "hi"
+                          ? "श्रीमती सरोज कुरील — विधायक, 218 घाटमपुर (कानपुर नगर)"
+                          : "Smt. Saroj Kureel — MLA, 218 Ghatampur (Kanpur Nagar)"
+                      }
+                      fill
+                      sizes="(max-width: 640px) 53vw, (max-width: 1024px) 330px, 350px"
+                      className="object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.42)]"
+                      priority
+                    />
+                  </div>
+                  <div className="z-10 mt-1.5 whitespace-nowrap rounded-full border border-white/40 bg-saffron-500 px-2.5 py-0.5 text-[10px] font-bold text-navy-950 shadow-sm sm:px-3.5 sm:py-1 sm:text-xs">
+                    {locale === "hi" ? "श्रीमती सरोज कुरील" : "Smt. Saroj Kureel"}
+                  </div>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="w-full py-4 lg:py-10">
