@@ -25,6 +25,7 @@ import { GALLERY_ITEMS } from "@/data/gallery";
 import { NEWS_ITEMS, WORK_FOCUS_AREAS } from "@/data/news";
 import { PARTY_LEADERS, NDA_LEADERS } from "@/data/leaders";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
+import { JourneyTimeline } from "@/components/home/JourneyTimeline";
 
 const ACTION_ICONS = [FileText, Calendar, Users];
 
@@ -203,6 +204,9 @@ export function HomeView() {
           </div>
         </div>
       </section>
+
+      {/* Interactive Apna Dal (S) & 218 Ghatampur Journey Timeline (1995–2025) */}
+      <JourneyTimeline />
 
       {/* Featured Engagements & Photo Gallery Preview */}
       <section className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 lg:py-20">
