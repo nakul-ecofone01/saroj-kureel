@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { Noto_Sans_Devanagari, Inter } from "next/font/google";
 import "./globals.css";
 import { PortalProviders } from "@/components/providers/PortalProviders";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { SiteFooter } from "@/components/layout/SiteFooter";
+import { PortalDataProvider } from "@/components/providers/PortalDataContext";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { SITE_CONFIG } from "@/data/site";
+import { getPublicPortalData } from "@/lib/portalData";
 
 const notoDevanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari", "latin"],
@@ -48,11 +49,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const portalData = await getPublicPortalData();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -79,11 +83,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <PortalProviders>
-          <SiteHeader />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
+          <PortalDataProvider initialData={portalData}>
+            <SiteChrome>{children}</SiteChrome>
+          </PortalDataProvider>
         </PortalProviders>
       </body>
     </html>

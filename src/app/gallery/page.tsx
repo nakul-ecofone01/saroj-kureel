@@ -4,17 +4,19 @@ import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
-import { GALLERY_CATEGORIES, GALLERY_ITEMS, type GalleryCategory } from "@/data/gallery";
+import { usePortalData } from "@/components/providers/PortalDataContext";
+import { GALLERY_CATEGORIES, type GalleryCategory } from "@/data/gallery";
 
 export default function GalleryPage() {
   const { locale } = usePortal();
+  const { gallery } = usePortalData();
   const [category, setCategory] = useState<GalleryCategory>("all");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const filtered =
     category === "all"
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === category);
+      ? gallery
+      : gallery.filter((item) => item.category === category);
 
   const closeModal = useCallback(() => setActiveIndex(null), []);
   const showPrev = useCallback(
@@ -42,7 +44,7 @@ export default function GalleryPage() {
   return (
     <div className="bg-white">
       <section className="bg-navy-900 text-white py-12 lg:py-16">
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <p className="text-sm font-semibold text-[#FFC58A]">
             {locale === "hi" ? "मीडिया संसाधन" : "Media Resources"}
           </p>
@@ -57,7 +59,7 @@ export default function GalleryPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6">
+      <section className="w-full px-4 py-12 sm:px-8 lg:px-12">
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Gallery categories">
           {GALLERY_CATEGORIES.map((cat) => {
@@ -100,6 +102,7 @@ export default function GalleryPage() {
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                   className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                  unoptimized={item.src.startsWith("/api/") || /^https?:\/\//i.test(item.src)}
                 />
               </div>
               <div className="p-4 flex-1 flex flex-col justify-between">
@@ -155,6 +158,7 @@ export default function GalleryPage() {
                 fill
                 sizes="(max-width: 1024px) 100vw, 896px"
                 className="object-contain"
+                unoptimized={activeItem.src.startsWith("/api/") || /^https?:\/\//i.test(activeItem.src)}
               />
               <button
                 type="button"

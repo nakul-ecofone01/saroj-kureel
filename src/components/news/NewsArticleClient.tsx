@@ -13,7 +13,7 @@ export function NewsArticleClient({ article }: { article: NewsItem }) {
   return (
     <article className="bg-white">
       <div className="bg-navy-900 text-white py-10 lg:py-14">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <Link
             href="/news"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFC58A] hover:text-white"
@@ -33,7 +33,7 @@ export function NewsArticleClient({ article }: { article: NewsItem }) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <div className="w-full px-4 py-10 sm:px-8 lg:px-12">
         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border-subtle bg-surface-muted shadow-sm">
           <Image
             src={article.image}
@@ -41,6 +41,7 @@ export function NewsArticleClient({ article }: { article: NewsItem }) {
             fill
             sizes="(max-width: 768px) 100vw, 768px"
             className="object-cover object-top"
+            unoptimized={article.image.startsWith("/api/") || /^https?:\/\//i.test(article.image)}
             priority
           />
         </div>

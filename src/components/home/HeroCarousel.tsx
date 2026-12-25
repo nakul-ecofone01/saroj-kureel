@@ -50,7 +50,7 @@ export function HeroCarousel() {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto grid max-w-[1240px] items-center gap-5 px-4 pt-6 pb-16 sm:px-6 lg:min-h-[540px] lg:grid-cols-12 lg:gap-x-8 lg:pt-10 lg:pb-16">
+      <div className="relative grid w-full items-center gap-5 px-4 pt-6 pb-16 sm:px-8 lg:min-h-[540px] lg:grid-cols-12 lg:gap-x-8 lg:px-12 lg:pt-10 lg:pb-16">
         {/* Left: Editorial Copy */}
         <div className="order-2 lg:order-1 lg:col-span-6 lg:self-center lg:pb-4">
           <div key={index} className="timeline-slide-in">

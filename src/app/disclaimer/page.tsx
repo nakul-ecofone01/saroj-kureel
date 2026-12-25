@@ -7,7 +7,7 @@ export default function DisclaimerPage() {
   const { locale } = usePortal();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+    <div className="w-full px-4 py-14 sm:px-8 lg:px-12">
       <h1 className="text-3xl font-bold text-navy-900">
         {locale === "hi" ? "अस्वीकरण (Disclaimer)" : "Disclaimer"}
       </h1>

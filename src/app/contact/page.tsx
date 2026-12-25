@@ -4,15 +4,21 @@ import React from "react";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock, MessageCircle, Building2 } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
+import { resolveSettingText, usePortalData } from "@/components/providers/PortalDataContext";
 import { SITE_CONFIG } from "@/data/site";
 
 export default function ContactPage() {
   const { locale } = usePortal();
+  const { settings } = usePortalData();
+  const candidateName = resolveSettingText(settings.mlaName, SITE_CONFIG.candidateName, locale);
+  const constituency = resolveSettingText(settings.constituency, SITE_CONFIG.constituency, locale);
+  const officeAddress = resolveSettingText(settings.officeAddress, SITE_CONFIG.contact.officeAddress, locale);
+  const officeHours = resolveSettingText(settings.officeHours, SITE_CONFIG.contact.officeHours, locale);
 
   return (
     <div className="bg-white">
       <section className="bg-navy-900 text-white py-12 lg:py-16">
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <p className="text-sm font-semibold text-[#FFC58A]">
             {locale === "hi" ? "सीधा संपर्क" : "Direct Contact"}
           </p>
@@ -20,12 +26,12 @@ export default function ContactPage() {
             {locale === "hi" ? "जनसंपर्क कार्यालय एवं संपर्क विवरण" : "Office Address & Contact Details"}
           </h1>
           <p className="mt-2 text-sm text-white/85 sm:text-base">
-            {SITE_CONFIG.candidateName[locale]} — {SITE_CONFIG.constituency[locale]}
+            {candidateName} — {constituency}
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+      <section className="w-full px-4 py-14 sm:px-8 lg:px-12">
         <div className="grid gap-6 md:grid-cols-2">
           <div className="portal-card p-6 sm:p-8 border-t-4 border-t-saffron-500 space-y-4">
             <div className="flex items-center gap-2.5">
@@ -35,29 +41,29 @@ export default function ContactPage() {
               </h2>
             </div>
             <p className="text-sm text-text-secondary leading-relaxed">
-              {SITE_CONFIG.contact.officeAddress[locale]}
+              {officeAddress}
             </p>
             <div className="space-y-2.5 pt-2 text-sm">
               <div className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-navy-900" />
-                <a href={SITE_CONFIG.contact.phoneHref} className="font-semibold text-navy-900 tabular-nums hover:text-saffron-700">
-                  {SITE_CONFIG.contact.phoneDisplay}
+                <a href={settings.phoneHref} className="font-semibold text-navy-900 tabular-nums hover:text-saffron-700">
+                  {settings.phoneDisplay}
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-navy-900" />
-                <a href={`mailto:${SITE_CONFIG.contact.email}`} className="font-semibold text-navy-900 hover:text-saffron-700">
-                  {SITE_CONFIG.contact.email}
+                <a href={`mailto:${settings.email}`} className="font-semibold text-navy-900 hover:text-saffron-700">
+                  {settings.email}
                 </a>
               </div>
               <div className="flex items-start gap-2.5">
                 <Clock className="mt-0.5 h-4 w-4 text-navy-900" />
-                <span className="text-text-secondary">{SITE_CONFIG.contact.officeHours[locale]}</span>
+                <span className="text-text-secondary">{officeHours}</span>
               </div>
             </div>
             <div className="flex flex-wrap gap-3 pt-4">
               <a
-                href={`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}`}
+                href={settings.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg bg-[#166534] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"

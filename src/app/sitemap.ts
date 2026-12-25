@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 import { SITE_CONFIG } from "@/data/site";
-import { NEWS_ITEMS } from "@/data/news";
+import { getPublicPortalData } from "@/lib/portalData";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/about",
@@ -17,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/disclaimer",
   ];
 
+  const { news } = await getPublicPortalData();
   const now = new Date();
   const entries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${SITE_CONFIG.domain}${route}`,
@@ -25,10 +28,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === "" ? 1.0 : route === "/party-leadership" || route === "/connect" ? 0.9 : 0.7,
   }));
 
-  for (const article of NEWS_ITEMS) {
+  for (const article of news) {
+    const parsedDate = new Date(article.date);
     entries.push({
       url: `${SITE_CONFIG.domain}/news/${article.slug}`,
-      lastModified: new Date(article.date),
+      lastModified: Number.isNaN(parsedDate.getTime()) ? now : parsedDate,
       changeFrequency: "monthly",
       priority: 0.65,
     });

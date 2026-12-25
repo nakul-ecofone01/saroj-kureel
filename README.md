@@ -12,6 +12,19 @@ npm run build    # Production build
 npm run start    # Production server
 ```
 
+## Live CMS & Karyalaya Admin Panel (`/admin`)
+
+The portal includes the **Karyalaya** office panel (`/admin`) backed by **PostgreSQL + Prisma**:
+
+```bash
+cp .env.example .env       # Set DATABASE_URL (Supabase / Neon) and a strong SESSION_SECRET
+npx prisma db push         # Create Postgres tables
+npm run seed               # Seed News, Grievances, Leaders, Gallery, Appointments, Volunteers & Settings
+npm run dev                # Portal: http://localhost:3000 | Admin: http://localhost:3000/admin
+```
+
+> **Production Security:** Set `DATABASE_URL` and a 32+ byte `SESSION_SECRET` in Vercel Environment Variables, override `ADMIN_EMAIL` / `ADMIN_PASSWORD` before seeding (or update the admin password immediately after first login), and keep `.env` out of Git.
+
 ## Pre-Launch Checklist (Replace Draft Placeholders)
 
 1. **Office Contact & Social URLs (`src/data/site.ts`):** Update phone, WhatsApp number, email, Ghatampur office address, and verified Facebook / X / Instagram / YouTube links.

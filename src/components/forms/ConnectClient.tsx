@@ -3,14 +3,16 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FileText, Calendar, Users, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { FileText, Calendar, Users, CheckCircle2, AlertCircle, Loader2, Phone, Mail, MapPin, Clock, ExternalLink } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
-import { GHATAMPUR_BLOCKS, GRIEVANCE_CATEGORIES } from "@/data/site";
+import { resolveSettingText, usePortalData } from "@/components/providers/PortalDataContext";
+import { GHATAMPUR_BLOCKS, GRIEVANCE_CATEGORIES, SITE_CONFIG } from "@/data/site";
 
 type TabType = "grievance" | "appointment" | "volunteer";
 
 export function ConnectClient() {
   const { locale } = usePortal();
+  const { settings } = usePortalData();
   const router = useRouter();
   const params = useSearchParams();
   const rawTab = params.get("tab");
@@ -19,11 +21,18 @@ export function ConnectClient() {
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successInfo, setSuccessInfo] = useState<{ ticketId: string; mode: string } | null>(null);
+  const [successInfo, setSuccessInfo] = useState<{
+    ticketId: string;
+    mode: string;
+    whatsappUrl: string;
+    mailtoUrl: string;
+    emailSent?: boolean;
+  } | null>(null);
 
   // Common fields
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [block, setBlock] = useState(GHATAMPUR_BLOCKS[0].id);
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState(""); // honeypot
@@ -43,6 +52,76 @@ export function ConnectClient() {
     router.replace(`/connect?tab=${next}`, { scroll: false });
   };
 
+  const buildMessageLines = (ticketId: string) => {
+    const blockLabel =
+      GHATAMPUR_BLOCKS.find((b) => b.id === block)?.[locale] || block;
+    const catLabel =
+      GRIEVANCE_CATEGORIES.find((c) => c.id === category)?.[locale] || category;
+
+    return tab === "grievance"
+      ? [
+          locale === "hi"
+            ? "218 घाटमपुर विधायक कार्यालय — जनशिकायत विवरण"
+            : "218 Ghatampur MLA Office — Grievance Submission",
+          `Ticket ID: ${ticketId}`,
+          `${locale === "hi" ? "नाम" : "Name"}: ${fullName}`,
+          `${locale === "hi" ? "मोबाइल" : "Mobile"}: +91 ${phone}`,
+          ...(email.trim() ? [`${locale === "hi" ? "ईमेल" : "Email"}: ${email.trim()}`] : []),
+          `${locale === "hi" ? "क्षेत्र / ब्लॉक" : "Area / Block"}: ${blockLabel}`,
+          ...(villageWard.trim()
+            ? [`${locale === "hi" ? "ग्राम / वार्ड" : "Village / Ward"}: ${villageWard.trim()}`]
+            : []),
+          `${locale === "hi" ? "श्रेणी" : "Category"}: ${catLabel}`,
+          `${locale === "hi" ? "समस्या विवरण" : "Details"}: ${description.trim()}`,
+        ]
+      : tab === "appointment"
+        ? [
+            locale === "hi"
+              ? "218 घाटमपुर विधायक कार्यालय — भेंट अनुरोध"
+              : "218 Ghatampur MLA Office — Appointment Request",
+            `Ticket ID: ${ticketId}`,
+            `${locale === "hi" ? "नाम" : "Name"}: ${fullName}`,
+            `${locale === "hi" ? "मोबाइल" : "Mobile"}: +91 ${phone}`,
+            ...(email.trim() ? [`${locale === "hi" ? "ईमेल" : "Email"}: ${email.trim()}`] : []),
+            `${locale === "hi" ? "क्षेत्र" : "Area"}: ${blockLabel}`,
+            `${locale === "hi" ? "अपेक्षित तिथि" : "Preferred Date"}: ${preferredDate}`,
+            `${locale === "hi" ? "उद्देश्य" : "Purpose"}: ${purpose.trim()}`,
+          ]
+        : [
+            locale === "hi"
+              ? "218 घाटमपुर विधायक कार्यालय — स्वयंसेवक पंजीकरण"
+              : "218 Ghatampur MLA Office — Volunteer Registration",
+            `Ticket ID: ${ticketId}`,
+            `${locale === "hi" ? "नाम" : "Name"}: ${fullName}`,
+            `${locale === "hi" ? "मोबाइल" : "Mobile"}: +91 ${phone}`,
+            ...(email.trim() ? [`${locale === "hi" ? "ईमेल" : "Email"}: ${email.trim()}`] : []),
+            `${locale === "hi" ? "क्षेत्र" : "Area"}: ${blockLabel}`,
+            `${locale === "hi" ? "आयु वर्ग" : "Age Group"}: ${ageGroup}`,
+            `${locale === "hi" ? "सहभागिता" : "Interest"}: ${interestArea}`,
+          ];
+  };
+
+  const buildChannels = (ticketId: string) => {
+    const body = buildMessageLines(ticketId).join("\n");
+    const subject = `[${ticketId}] ${
+      tab === "grievance"
+        ? locale === "hi"
+          ? "जनशिकायत"
+          : "Grievance"
+        : tab === "appointment"
+          ? locale === "hi"
+            ? "भेंट अनुरोध"
+            : "Appointment"
+          : locale === "hi"
+            ? "स्वयंसेवक"
+            : "Volunteer"
+    } — ${fullName}`;
+    return {
+      whatsappUrl: `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(body)}`,
+      mailtoUrl: `mailto:${settings.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    };
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -52,10 +131,10 @@ export function ConnectClient() {
     const endpoint = `/api/${tab}`;
     const payload =
       tab === "grievance"
-        ? { fullName, phone, block, villageWard, category, description, consent, website }
+        ? { fullName, phone, email, block, villageWard, category, description, consent, website }
         : tab === "appointment"
-          ? { fullName, phone, block, preferredDate, purpose, consent, website }
-          : { fullName, phone, block, ageGroup, interestArea, consent, website };
+          ? { fullName, phone, email, block, preferredDate, purpose, consent, website }
+          : { fullName, phone, email, block, ageGroup, interestArea, consent, website };
 
     try {
       const res = await fetch(endpoint, {
@@ -70,15 +149,27 @@ export function ConnectClient() {
           : undefined;
         setErrorMsg(
           firstFieldErr ||
+            data?.message ||
             data?.error ||
             (locale === "hi"
               ? "कृपया सभी आवश्यक जानकारी सही से भरें।"
               : "Please review all required fields and try again.")
         );
       } else {
-        setSuccessInfo({ ticketId: data.ticketId, mode: data.mode });
+        const { whatsappUrl, mailtoUrl } = buildChannels(data.ticketId);
+        setSuccessInfo({
+          ticketId: data.ticketId,
+          mode: data.mode,
+          whatsappUrl,
+          mailtoUrl,
+          emailSent: Boolean(data.emailSent),
+        });
+        if (tab === "grievance") {
+          window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+        }
         setFullName("");
         setPhone("");
+        setEmail("");
         setVillageWard("");
         setDescription("");
         setPurpose("");
@@ -108,7 +199,7 @@ export function ConnectClient() {
   return (
     <div className="bg-surface-muted min-h-[75vh]">
       <section className="bg-navy-900 text-white py-12 lg:py-14">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <p className="text-sm font-semibold text-[#FFC58A]">
             {locale === "hi" ? "नागरिक सेवा केंद्र • 218 घाटमपुर" : "Citizen Desk • 218 Ghatampur"}
           </p>
@@ -123,63 +214,98 @@ export function ConnectClient() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        {/* Tabs */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist">
-          {tabs.map((t) => {
-            const active = tab === t.id;
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => switchTab(t.id)}
-                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
-                  active
-                    ? "bg-navy-900 text-white shadow-sm"
-                    : "border border-border-subtle bg-white text-navy-900 hover:border-saffron-500"
-                }`}
-              >
-                <Icon className={`h-4 w-4 ${active ? "text-saffron-500" : "text-saffron-700"}`} />
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="portal-card mt-6 p-6 sm:p-8">
-          {successInfo && (
-            <div
-              className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950"
-              role="status"
-            >
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-                <div>
-                  <h2 className="font-bold">
-                    {locale === "hi"
-                      ? "आपका आवेदन सफलतापूर्वक दर्ज हुआ"
-                      : "Your request has been recorded"}
-                  </h2>
-                  <p className="mt-1 text-sm">
-                    {locale === "hi" ? "संदर्भ संख्या (Ticket ID):" : "Reference Ticket ID:"}{" "}
-                    <strong className="rounded bg-white px-2 py-0.5 font-mono text-navy-900 border border-emerald-200 tabular-nums">
-                      {successInfo.ticketId}
-                    </strong>
-                  </p>
-                  {successInfo.mode === "demo" && (
-                    <p className="mt-2 text-xs text-emerald-800">
-                      {locale === "hi"
-                        ? "नोट: अभी डेटाबेस/ईमेल सेवा जोड़ी जानी शेष है (डेमो सत्यापन मोड)।"
-                        : "Note: Database and email notification integrations are ready to connect via environment variables (currently running in validated demo mode)."}
-                    </p>
-                  )}
-                </div>
-              </div>
+      <section className="w-full px-4 py-10 sm:px-8 lg:px-12">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-8">
+            {/* Tabs */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist">
+              {tabs.map((t) => {
+                const active = tab === t.id;
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => switchTab(t.id)}
+                    className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
+                      active
+                        ? "bg-navy-900 text-white shadow-sm"
+                        : "border border-border-subtle bg-white text-navy-900 hover:border-saffron-500"
+                    }`}
+                  >
+                    <Icon className={`h-4 w-4 ${active ? "text-saffron-500" : "text-saffron-700"}`} />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
             </div>
-          )}
+
+            <div className="portal-card mt-6 p-6 sm:p-8">
+              {successInfo && (
+                <div
+                  className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950"
+                  role="status"
+                >
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+                    <div className="space-y-2.5">
+                      <h2 className="font-bold">
+                        {locale === "hi"
+                          ? "आपका आवेदन कार्यालय पंजिका में सफलतापूर्वक दर्ज हुआ"
+                          : "Your request has been recorded in the office register"}
+                      </h2>
+                      <p className="text-sm">
+                        {locale === "hi" ? "संदर्भ संख्या (Ticket ID):" : "Reference Ticket ID:"}{" "}
+                        <strong className="rounded bg-white px-2 py-0.5 font-mono text-navy-900 border border-emerald-200 tabular-nums">
+                          {successInfo.ticketId}
+                        </strong>
+                      </p>
+                      <div className="flex flex-wrap gap-2.5">
+                        <a
+                          href={successInfo.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-lg bg-[#16803C] px-4 py-2 text-xs font-bold text-white hover:opacity-90 transition-opacity sm:text-sm"
+                        >
+                          <span>
+                            {locale === "hi"
+                              ? `WhatsApp पर भेजें (${settings.phoneDisplay})`
+                              : `Send on WhatsApp (${settings.phoneDisplay})`}
+                          </span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                        <a
+                          href={successInfo.mailtoUrl}
+                          className="inline-flex items-center gap-2 rounded-lg bg-navy-900 px-4 py-2 text-xs font-bold text-white hover:bg-saffron-700 transition-colors sm:text-sm"
+                        >
+                          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {locale === "hi"
+                              ? `ईमेल से भेजें (${settings.email})`
+                              : `Send via Email (${settings.email})`}
+                          </span>
+                        </a>
+                      </div>
+                      {successInfo.emailSent ? (
+                        <p className="text-xs text-emerald-800">
+                          {locale === "hi"
+                            ? "ईमेल सूचना कार्यालय को भेज दी गई है।"
+                            : "Automatic email notification has also been dispatched to the office."}
+                        </p>
+                      ) : null}
+                      {successInfo.mode === "demo" && (
+                        <p className="text-xs text-emerald-800">
+                          {locale === "hi"
+                            ? "नोट: अभी डेटाबेस सेवा जोड़ी जानी शेष है (डेमो सत्यापन मोड)।"
+                            : "Note: Running in validated demo mode without database connection."}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
           {errorMsg && (
             <div
@@ -238,6 +364,21 @@ export function ConnectClient() {
                   placeholder="98XXXXXXXX"
                 />
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="citizenEmail" className="block text-sm font-semibold text-navy-900">
+                {locale === "hi" ? "ईमेल पता (वैकल्पिक — रसीद हेतु)" : "Email Address (optional — for confirmation)"}
+              </label>
+              <input
+                id="citizenEmail"
+                type="email"
+                maxLength={120}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={inputClass}
+                placeholder="name@example.com"
+              />
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
@@ -426,12 +567,75 @@ export function ConnectClient() {
                   ? locale === "hi"
                     ? "भेजा जा रहा है..."
                     : "Submitting..."
-                  : locale === "hi"
-                    ? "आवेदन जमा करें"
-                    : "Submit Request"}
+                  : tab === "grievance"
+                    ? locale === "hi"
+                      ? "शिकायत दर्ज करें व WhatsApp पर भेजें"
+                      : "Record Grievance & Open WhatsApp"
+                    : locale === "hi"
+                      ? "आवेदन जमा करें"
+                      : "Submit Request"}
               </span>
             </button>
           </form>
+            </div>
+          </div>
+
+          {/* Direct Support & Helpline Column */}
+          <aside className="lg:col-span-4 space-y-5">
+            <div className="rounded-xl border border-border-subtle border-t-4 border-t-navy-900 bg-white p-6 space-y-4">
+              <h2 className="text-lg font-bold text-navy-900">
+                {locale === "hi"
+                  ? "सहायता एवं सीधा कार्यालय संपर्क"
+                  : "Direct Support & Office Helpline"}
+              </h2>
+              <p className="text-xs text-text-secondary leading-relaxed sm:text-sm">
+                {locale === "hi"
+                  ? "ऑनलाइन शिकायत जमा करने पर विवरण स्वतः कार्यालय पंजिका में दर्ज होता है तथा WhatsApp पर भेजने हेतु तुरंत तैयार रहता है।"
+                  : "Submitted grievances are saved directly in the constituency office register and prepared with full details for official WhatsApp follow-up."}
+              </p>
+
+              <div className="space-y-3 border-t border-border-subtle pt-4 text-sm">
+                <div className="flex items-center gap-2.5">
+                  <Phone className="h-4 w-4 shrink-0 text-saffron-700" aria-hidden="true" />
+                  <a href={settings.phoneHref} className="font-bold text-navy-900 tabular-nums hover:text-saffron-700">
+                    {settings.phoneDisplay}
+                  </a>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Mail className="h-4 w-4 shrink-0 text-saffron-700" aria-hidden="true" />
+                  <a href={`mailto:${settings.email}`} className="font-semibold text-navy-900 hover:text-saffron-700">
+                    {settings.email}
+                  </a>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-saffron-700" aria-hidden="true" />
+                  <span className="text-text-secondary">
+                    {resolveSettingText(settings.officeAddress, SITE_CONFIG.contact.officeAddress, locale)}
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-saffron-700" aria-hidden="true" />
+                  <span className="text-text-secondary">
+                    {resolveSettingText(settings.officeHours, SITE_CONFIG.contact.officeHours, locale)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <a
+                  href={settings.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#16803C] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90 transition-opacity"
+                >
+                  <span>
+                    {locale === "hi" ? "WhatsApp सहायता डेस्क खोलें" : "Chat on Office WhatsApp"}
+                  </span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
     </div>

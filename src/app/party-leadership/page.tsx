@@ -5,8 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Scale, Sprout, GraduationCap, Shield, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
-import { PARTY_IDEOLOGY, PARTY_LEADERS, NDA_LEADERS, PARTY_CONSTITUTION } from "@/data/leaders";
+import { PARTY_IDEOLOGY, PARTY_CONSTITUTION } from "@/data/leaders";
 import { SITE_CONFIG } from "@/data/site";
+import { usePortalData } from "@/components/providers/PortalDataContext";
 
 const IDEOLOGY_ICONS = {
   scale: Scale,
@@ -17,13 +18,14 @@ const IDEOLOGY_ICONS = {
 
 export default function PartyLeadershipPage() {
   const { locale } = usePortal();
+  const { ndaLeaders, partyLeaders } = usePortalData();
 
   return (
     <div className="bg-white">
       {/* Split Saffron / Navy Party Hero */}
       <section className="relative overflow-hidden bg-navy-900 text-white py-12 lg:py-16">
         <div className="absolute inset-x-0 top-0 h-2 bg-saffron-500" aria-hidden="true" />
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <div className="flex flex-col gap-6 md:flex-row md:items-center">
             <div className="flex items-center gap-3 shrink-0">
               <div className="relative h-20 w-20 rounded-full bg-white p-1.5 shadow-lg sm:h-24 sm:w-24">
@@ -68,7 +70,7 @@ export default function PartyLeadershipPage() {
       </section>
 
       {/* NDA National & State Leadership (PM Narendra Modi & CM Yogi Adityanath) */}
-      <section className="mx-auto max-w-[1240px] px-4 pt-14 pb-4 sm:px-6">
+      <section className="w-full px-4 pt-14 pb-4 sm:px-8 lg:px-12">
         <div className="mb-8 max-w-2xl">
           <div className="mb-2 inline-flex items-center gap-2 text-sm font-bold text-saffron-700">
             <span className="h-0.5 w-6 bg-saffron-500" aria-hidden="true" />
@@ -80,7 +82,7 @@ export default function PartyLeadershipPage() {
         </div>
 
         <div className="grid gap-8 md:grid-cols-2">
-          {NDA_LEADERS.map((leader) => (
+          {ndaLeaders.map((leader) => (
             <article
               key={leader.id}
               className="portal-card overflow-hidden flex flex-col sm:flex-row border-t-4 border-t-navy-900"
@@ -92,6 +94,7 @@ export default function PartyLeadershipPage() {
                     alt={leader.imageAlt[locale]}
                     fill
                     sizes="160px"
+                    unoptimized={leader.image.startsWith("/api/") || /^https?:\/\//i.test(leader.image)}
                     className="object-cover object-top"
                   />
                 </div>
@@ -114,7 +117,7 @@ export default function PartyLeadershipPage() {
       </section>
 
       {/* The 3 Key Leaders (Directly satisfies the WhatsApp audio note directive) */}
-      <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:py-18">
+      <section className="w-full px-4 py-14 sm:px-8 lg:px-12 lg:py-18">
         <div className="mb-10 max-w-2xl">
           <div className="mb-2 inline-flex items-center gap-2 text-sm font-bold text-saffron-700">
             <span className="h-0.5 w-6 bg-saffron-500" aria-hidden="true" />
@@ -126,7 +129,7 @@ export default function PartyLeadershipPage() {
         </div>
 
         <div className="grid gap-8 md:grid-cols-3">
-          {PARTY_LEADERS.map((leader) => (
+          {partyLeaders.map((leader) => (
             <article
               key={leader.id}
               className="portal-card overflow-hidden flex flex-col border-t-4 border-t-saffron-500"
@@ -144,6 +147,7 @@ export default function PartyLeadershipPage() {
                     alt={leader.imageAlt[locale]}
                     fill
                     sizes="200px"
+                    unoptimized={leader.image.startsWith("/api/") || /^https?:\/\//i.test(leader.image)}
                     className={leader.circularFrame ? "object-cover object-top" : "object-contain object-bottom pt-2"}
                   />
                 </div>
@@ -183,7 +187,7 @@ export default function PartyLeadershipPage() {
         id="constitution"
         className="scroll-mt-24 bg-surface-muted py-14 lg:py-18 border-y border-border-subtle"
       >
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <div className="mb-2 inline-flex items-center gap-2 text-sm font-bold text-saffron-700">
@@ -327,7 +331,7 @@ export default function PartyLeadershipPage() {
       </section>
 
       {/* Joint Moments with Smt. Saroj Kureel */}
-      <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+      <section className="w-full px-4 py-14 sm:px-8 lg:px-12">
         <h2 className="text-2xl font-bold text-navy-900">
           {locale === "hi" ? "श्रीमती सरोज कुरील जी एवं पार्टी नेतृत्व" : "Smt. Saroj Kureel with Party Leadership"}
         </h2>

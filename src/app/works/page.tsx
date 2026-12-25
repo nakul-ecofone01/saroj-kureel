@@ -21,7 +21,7 @@ export default function WorksPage() {
   return (
     <div className="bg-white">
       <section className="bg-navy-900 text-white py-12 lg:py-16">
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <p className="text-sm font-semibold text-[#FFC58A]">
             {locale === "hi" ? "विकास कार्य एवं प्राथमिकताएं" : "Development Works & Priorities"}
           </p>
@@ -36,7 +36,7 @@ export default function WorksPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
+      <section className="w-full px-4 py-14 sm:px-8 lg:px-12">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {WORK_FOCUS_AREAS.map((area) => {
             const Icon = ICON_MAP[area.icon];

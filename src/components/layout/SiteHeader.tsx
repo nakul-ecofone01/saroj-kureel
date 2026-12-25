@@ -6,11 +6,13 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Phone, Menu, X, ChevronDown, Globe } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
+import { resolveSettingText, usePortalData } from "@/components/providers/PortalDataContext";
 import { getCopy } from "@/messages/dictionary";
 import { SITE_CONFIG } from "@/data/site";
 
 export function SiteHeader() {
   const { locale, setLocale, fontScale, setFontScale } = usePortal();
+  const { settings } = usePortalData();
   const copy = getCopy(locale);
   const pathname = usePathname();
 
@@ -64,17 +66,17 @@ export function SiteHeader() {
 
       {/* Top Utility Bar (mirroring bjp.org institutional header pattern) */}
       <div className="bg-navy-950 text-white">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between px-4 py-1.5 text-xs sm:px-6">
+        <div className="flex w-full items-center justify-between px-4 py-1.5 text-xs sm:px-8 lg:px-12">
           <div className="flex items-center gap-3">
             <span className="hidden text-white/80 sm:inline">
-              {SITE_CONFIG.constituency[locale]} • {SITE_CONFIG.party[locale]}
+              {resolveSettingText(settings.constituency, SITE_CONFIG.constituency, locale)} • {resolveSettingText(settings.party, SITE_CONFIG.party, locale)}
             </span>
             <a
-              href={SITE_CONFIG.contact.phoneHref}
+              href={settings.phoneHref}
               className="inline-flex items-center gap-1.5 font-medium text-white/95 hover:text-saffron-500 transition-colors"
             >
               <Phone className="h-3.5 w-3.5 text-saffron-500" aria-hidden="true" />
-              <span className="tabular-nums">{SITE_CONFIG.contact.phoneDisplay}</span>
+              <span className="tabular-nums">{settings.phoneDisplay}</span>
             </a>
           </div>
 
@@ -117,12 +119,12 @@ export function SiteHeader() {
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between px-4 py-3 sm:px-6" ref={navRef}>
+      <div className="flex w-full items-center justify-between px-4 py-3 sm:px-8 lg:px-12" ref={navRef}>
         <Link href="/" className="flex items-center gap-2.5 group shrink-0 sm:gap-3">
           <div className="relative h-10 w-10 shrink-0 sm:h-11 sm:w-11">
             <Image
               src="/images/brand/apna-dal-logo.webp"
-              alt={SITE_CONFIG.party[locale]}
+              alt={resolveSettingText(settings.party, SITE_CONFIG.party, locale)}
               fill
               sizes="44px"
               className="object-contain"
@@ -131,10 +133,10 @@ export function SiteHeader() {
           </div>
           <div className="leading-tight">
             <div className="text-sm font-bold text-navy-900 group-hover:text-saffron-700 transition-colors sm:text-lg">
-              {SITE_CONFIG.candidateName[locale]}
+              {resolveSettingText(settings.mlaName, SITE_CONFIG.candidateName, locale)}
             </div>
             <div className="text-[10px] font-medium text-text-secondary sm:text-xs">
-              {SITE_CONFIG.designation[locale]}, {SITE_CONFIG.constituency[locale]}
+              {SITE_CONFIG.designation[locale]}, {resolveSettingText(settings.constituency, SITE_CONFIG.constituency, locale)}
             </div>
           </div>
         </Link>

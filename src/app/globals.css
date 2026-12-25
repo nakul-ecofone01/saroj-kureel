@@ -142,6 +142,27 @@ body {
   animation: timelineProgress 5500ms linear forwards;
 }
 
+@keyframes galleryMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.gallery-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: galleryMarquee var(--marquee-duration, 38s) linear infinite;
+}
+
+.gallery-marquee-wrap:hover .gallery-marquee-track,
+.gallery-marquee-wrap:focus-within .gallery-marquee-track {
+  animation-play-state: paused;
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

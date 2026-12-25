@@ -5,15 +5,16 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
-import { NEWS_ITEMS } from "@/data/news";
+import { usePortalData } from "@/components/providers/PortalDataContext";
 
 export default function NewsPage() {
   const { locale } = usePortal();
+  const { news } = usePortalData();
 
   return (
     <div className="bg-white">
       <section className="bg-navy-900 text-white py-12 lg:py-16">
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <p className="text-sm font-semibold text-[#FFC58A]">
             {locale === "hi" ? "मीडिया संसाधन" : "Media Resources"}
           </p>
@@ -28,9 +29,9 @@ export default function NewsPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6">
+      <section className="w-full px-4 py-12 sm:px-8 lg:px-12">
         <div className="grid gap-6 md:grid-cols-3">
-          {NEWS_ITEMS.map((article) => (
+          {news.map((article) => (
             <article key={article.slug} className="portal-card overflow-hidden flex flex-col">
               <div className="relative aspect-[16/10] w-full bg-surface-muted">
                 <Image
@@ -39,6 +40,7 @@ export default function NewsPage() {
                   fill
                   sizes="(max-width: 768px) 100vw, 400px"
                   className="object-cover object-top"
+                  unoptimized={article.image.startsWith("/api/") || /^https?:\/\//i.test(article.image)}
                 />
               </div>
               <div className="flex flex-1 flex-col p-5">

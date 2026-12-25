@@ -1,6 +1,15 @@
 import { z } from "zod";
 
 const INDIAN_PHONE_REGEX = /^[6-9]\d{9}$/;
+const OPTIONAL_EMAIL = z
+  .string()
+  .trim()
+  .max(120)
+  .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), {
+    message: "सही ईमेल पता दर्ज करें / Enter a valid email address",
+  })
+  .optional()
+  .default("");
 
 export const grievanceSchema = z.object({
   fullName: z
@@ -12,6 +21,7 @@ export const grievanceSchema = z.object({
     .string()
     .trim()
     .regex(INDIAN_PHONE_REGEX, "सही 10 अंकों का मोबाइल नंबर दर्ज करें / Enter a valid 10-digit Indian mobile number"),
+  email: OPTIONAL_EMAIL,
   block: z.string().trim().min(1).max(60),
   villageWard: z.string().trim().max(120).optional().default(""),
   category: z.string().trim().min(1).max(60),
@@ -29,6 +39,7 @@ export const grievanceSchema = z.object({
 export const appointmentSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   phone: z.string().trim().regex(INDIAN_PHONE_REGEX, "सही 10 अंकों का मोबाइल नंबर दर्ज करें / Enter a valid 10-digit Indian mobile number"),
+  email: OPTIONAL_EMAIL,
   block: z.string().trim().min(1).max(60),
   preferredDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "सही तिथि चुनें / Choose a valid date"),
   purpose: z.string().trim().min(10).max(800),
@@ -41,6 +52,7 @@ export const appointmentSchema = z.object({
 export const volunteerSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   phone: z.string().trim().regex(INDIAN_PHONE_REGEX, "सही 10 अंकों का मोबाइल नंबर दर्ज करें / Enter a valid 10-digit Indian mobile number"),
+  email: OPTIONAL_EMAIL,
   block: z.string().trim().min(1).max(60),
   ageGroup: z.enum(["18-25", "26-35", "36-50", "50+"]),
   interestArea: z.string().trim().min(1).max(80),

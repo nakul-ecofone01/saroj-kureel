@@ -4,14 +4,18 @@ import React, { useEffect } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
-import { NEWS_ITEMS } from "@/data/news";
+import { usePortalData } from "@/components/providers/PortalDataContext";
 import { SITE_CONFIG } from "@/data/site";
 
 export function SocialUpdatesSection() {
   const { locale } = usePortal();
+  const { news, settings } = usePortalData();
+  const fbUrl = settings.facebook || SITE_CONFIG.socials.facebook;
+  const xUrl = settings.x || SITE_CONFIG.socials.x;
+  const xHandle = xUrl.split("/").filter(Boolean).pop() || SITE_CONFIG.socials.xHandle;
   const fbPluginUrl =
     "https://www.facebook.com/plugins/page.php" +
-    `?href=${encodeURIComponent(SITE_CONFIG.socials.facebook)}` +
+    `?href=${encodeURIComponent(fbUrl)}` +
     "&tabs=timeline&width=380&height=460&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true";
 
   const curatorScript = SITE_CONFIG.socials.curatorFeedScript.trim();
@@ -29,7 +33,7 @@ export function SocialUpdatesSection() {
 
   return (
     <section
-      className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6"
+      className="w-full px-4 py-10 sm:px-8 lg:px-12 lg:py-12"
       aria-label={locale === "hi" ? "ताज़ा समाचार एवं सोशल मीडिया" : "Latest news and social feeds"}
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -40,7 +44,7 @@ export function SocialUpdatesSection() {
           </h2>
           <div className="flex h-[460px] flex-col overflow-hidden rounded-xl border border-border-subtle bg-white shadow-sm">
             <ul className="flex-1 divide-y divide-border-subtle overflow-y-auto px-4 py-2">
-              {NEWS_ITEMS.map((item, idx) => (
+              {news.slice(0, 8).map((item, idx) => (
                 <li key={item.slug} className="py-3">
                   <Link
                     href={`/news/${item.slug}`}
@@ -50,7 +54,7 @@ export function SocialUpdatesSection() {
                       •
                     </span>
                     <span>{item.title[locale]}</span>
-                    {idx === 0 && (
+                    {("isNew" in item ? Boolean((item as { isNew?: boolean }).isNew) : idx === 0) && (
                       <span className="ml-1.5 inline-block rounded bg-[#DC2626] px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase text-white">
                         New
                       </span>
@@ -85,12 +89,12 @@ export function SocialUpdatesSection() {
                   className="twitter-timeline"
                   data-height="380"
                   data-theme="light"
-                  href={`https://twitter.com/${SITE_CONFIG.socials.xHandle}?ref_src=twsrc%5Etfw`}
+                  href={`https://twitter.com/${xHandle}?ref_src=twsrc%5Etfw`}
                 >
                   <div className="rounded-lg border border-border-subtle bg-surface-muted p-4">
                     <div className="text-base font-bold text-navy-900">Apna Dal (S)</div>
                     <div className="text-xs font-medium text-saffron-700">
-                      @{SITE_CONFIG.socials.xHandle}
+                      @{xHandle}
                     </div>
                     <p className="mt-2 text-xs leading-relaxed text-text-secondary">
                       {locale === "hi"
@@ -102,15 +106,15 @@ export function SocialUpdatesSection() {
               </div>
             )}
             <a
-              href={SITE_CONFIG.socials.x}
+              href={xUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center gap-1.5 border-t border-border-subtle bg-surface-muted py-3 text-sm font-semibold text-navy-900 transition-colors hover:bg-saffron-50 hover:text-saffron-700"
             >
               <span>
                 {locale === "hi"
-                  ? `@${SITE_CONFIG.socials.xHandle} को फॉलो करें`
-                  : `Follow @${SITE_CONFIG.socials.xHandle}`}
+                  ? `@${xHandle} को फॉलो करें`
+                  : `Follow @${xHandle}`}
               </span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
@@ -132,7 +136,7 @@ export function SocialUpdatesSection() {
               allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
             />
             <a
-              href={SITE_CONFIG.socials.facebook}
+              href={fbUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center gap-1.5 border-t border-border-subtle bg-surface-muted py-2.5 text-xs font-semibold text-navy-900 transition-colors hover:bg-saffron-50 hover:text-saffron-700"
