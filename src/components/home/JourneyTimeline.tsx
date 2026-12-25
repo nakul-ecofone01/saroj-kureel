@@ -2,27 +2,51 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, ChevronUp, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronUp, MapPin, Pause, Play } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
 import { JOURNEY_MILESTONES } from "@/data/timeline";
+
+const AUTO_ADVANCE_MS = 5500;
 
 export function JourneyTimeline() {
   const { locale } = usePortal();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const tablistRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const mountedRef = useRef(false);
 
   const active = JOURNEY_MILESTONES[activeIndex];
+  const isPlaying = !paused && !hovered;
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setActiveIndex((prev) => (prev + 1) % JOURNEY_MILESTONES.length);
+    }, AUTO_ADVANCE_MS);
+    return () => clearTimeout(timer);
+  }, [activeIndex, isPlaying]);
 
   useEffect(() => {
     if (!mountedRef.current) {
       mountedRef.current = true;
       return;
     }
+    // Scroll only the horizontal ruler so auto-advance never hijacks vertical page scroll.
+    const container = tablistRef.current;
     const btn = tabRefs.current[activeIndex];
-    if (btn) {
-      btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    if (container && btn) {
+      const targetLeft =
+        btn.offsetLeft - container.clientWidth / 2 + btn.clientWidth / 2;
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
     }
   }, [activeIndex]);
 
@@ -46,6 +70,8 @@ export function JourneyTimeline() {
       ref={sectionRef}
       id="journey-timeline"
       onKeyDown={handleKeyDown}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       aria-label={locale === "hi" ? "अपना दल (एस) एवं घाटमपुर विकास यात्रा" : "Apna Dal (S) & Ghatampur Journey Timeline"}
       className="relative flex flex-col overflow-hidden bg-navy-950 text-white scroll-mt-0 lg:h-[100svh] lg:min-h-[640px]"
     >
@@ -108,53 +134,57 @@ export function JourneyTimeline() {
             {locale === "hi" ? "हमारी यात्रा" : "OUR JOURNEY"}
           </h2>
 
-          <div className="mt-2 flex flex-wrap items-center gap-3 sm:gap-4">
-            <span
-              className="text-[clamp(2.25rem,4vw,3.25rem)] font-light leading-none tracking-tight text-white tabular-nums"
-              aria-live="polite"
-            >
-              {active.year}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-500/50 bg-saffron-500/15 px-3 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-saffron-500" aria-hidden="true" />
-              <span>{active.location[locale]}</span>
-            </span>
-          </div>
-
-          <h3 className="mt-4 text-lg font-bold leading-snug text-[#FFBE7D] sm:text-xl">
-            {active.title[locale]}
-          </h3>
-
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
-            {active.summary[locale]}
-          </p>
-
-          <ul className="mt-5 flex flex-wrap gap-2" aria-label={locale === "hi" ? "प्रमुख कार्य" : "Key highlights"}>
-            {active.highlights[locale].map((tag) => (
-              <li
-                key={tag}
-                className="rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/95 sm:text-[13px]"
+          <div key={active.year} className="timeline-slide-in">
+            <div className="mt-2 flex flex-wrap items-center gap-3 sm:gap-4">
+              <span
+                className="text-[clamp(2.25rem,4vw,3.25rem)] font-light leading-none tracking-tight text-white tabular-nums"
+                aria-live="polite"
               >
-                {tag}
-              </li>
-            ))}
-          </ul>
+                {active.year}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-500/50 bg-saffron-500/15 px-3 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-saffron-500" aria-hidden="true" />
+                <span>{active.location[locale]}</span>
+              </span>
+            </div>
+
+            <h3 className="mt-4 text-lg font-bold leading-snug text-[#FFBE7D] sm:text-xl">
+              {active.title[locale]}
+            </h3>
+
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+              {active.summary[locale]}
+            </p>
+
+            <ul className="mt-5 flex flex-wrap gap-2" aria-label={locale === "hi" ? "प्रमुख कार्य" : "Key highlights"}>
+              {active.highlights[locale].map((tag) => (
+                <li
+                  key={tag}
+                  className="rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/95 sm:text-[13px]"
+                >
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Right: Featured Portrait / Photo with Navy Vignette & Lower-Right Caption */}
         <div className="flex flex-col items-end justify-center lg:col-span-6">
           <div className="relative w-full max-w-[620px] overflow-hidden rounded-2xl border border-white/15 bg-navy-900/80 shadow-xl">
-            <div className="relative h-[300px] w-full sm:h-[360px] lg:h-[440px]">
+            <div
+              key={`${active.year}-${active.image}`}
+              className="timeline-image-in relative h-[300px] w-full sm:h-[360px] lg:h-[440px]"
+            >
               <Image
-                key={`${active.year}-${active.image}`}
                 src={active.image}
                 alt={active.imageAlt[locale]}
                 fill
                 sizes="(max-width: 1024px) 100vw, 560px"
                 className={
                   active.imageMode === "cutout"
-                    ? "object-contain object-bottom pt-4 transition-opacity duration-300"
-                    : "object-cover object-top transition-opacity duration-300"
+                    ? "object-contain object-bottom pt-4"
+                    : "object-cover object-top"
                 }
               />
               {/* Soft navy vignettes fading smoothly into the dark navy ground */}
@@ -189,6 +219,7 @@ export function JourneyTimeline() {
       <div className="relative z-20 shrink-0 border-t border-white/15 bg-navy-950/95">
         <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-3.5 lg:px-12">
           <div
+            ref={tablistRef}
             role="tablist"
             aria-label={locale === "hi" ? "ऐतिहासिक वर्ष चुनें" : "Select milestone year"}
             className="no-scrollbar flex flex-1 items-end justify-between gap-0.5 overflow-x-auto pb-1 sm:gap-1"
@@ -215,13 +246,18 @@ export function JourneyTimeline() {
                   >
                     <span>{item.year}</span>
                     <span
-                      className={`mt-1 block h-[3px] w-full rounded-full transition-colors ${
-                        isActive
-                          ? "bg-saffron-500 shadow-[0_0_8px_#FE7600]"
-                          : "bg-transparent"
-                      }`}
+                      className="mt-1 block h-[3px] w-full overflow-hidden rounded-full bg-white/10"
                       aria-hidden="true"
-                    />
+                    >
+                      {isActive && (
+                        <span
+                          key={`${active.year}-${isPlaying ? "play" : "pause"}`}
+                          className={`block h-full w-full rounded-full bg-saffron-500 shadow-[0_0_8px_#FE7600] ${
+                            isPlaying ? "timeline-progress" : ""
+                          }`}
+                        />
+                      )}
+                    </span>
                   </button>
                   <div className="flex items-end gap-1.5 pt-1 opacity-45" aria-hidden="true">
                     {[0, 1, 2, 3].map((tick) => (
@@ -233,8 +269,28 @@ export function JourneyTimeline() {
             })}
           </div>
 
-          {/* Prev / Next & Reset Controls */}
+          {/* Prev / Next, Pause/Play & Reset Controls */}
           <div className="flex shrink-0 items-center gap-1.5 pl-2 sm:gap-2 sm:pl-3">
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={
+                paused
+                  ? locale === "hi"
+                    ? "ऑटो-प्ले चालू करें"
+                    : "Resume auto-play"
+                  : locale === "hi"
+                    ? "ऑटो-प्ले रोकें"
+                    : "Pause auto-play"
+              }
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-saffron-500 hover:text-saffron-500"
+            >
+              {paused ? (
+                <Play className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Pause className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
             <button
               type="button"
               onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
