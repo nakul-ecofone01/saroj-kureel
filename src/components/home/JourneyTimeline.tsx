@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, ChevronUp, MapPin, Pause, Play } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
 import { JOURNEY_MILESTONES } from "@/data/timeline";
 
@@ -11,18 +11,16 @@ const AUTO_ADVANCE_MS = 5500;
 export function JourneyTimeline() {
   const { locale } = usePortal();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
+  const [isHeld, setIsHeld] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const tablistRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const mountedRef = useRef(false);
 
   const active = JOURNEY_MILESTONES[activeIndex];
-  const isPlaying = !paused && !hovered;
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (isHeld) return;
     if (
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -33,7 +31,7 @@ export function JourneyTimeline() {
       setActiveIndex((prev) => (prev + 1) % JOURNEY_MILESTONES.length);
     }, AUTO_ADVANCE_MS);
     return () => clearTimeout(timer);
-  }, [activeIndex, isPlaying]);
+  }, [activeIndex, isHeld]);
 
   useEffect(() => {
     if (!mountedRef.current) {
@@ -60,20 +58,17 @@ export function JourneyTimeline() {
     }
   };
 
-  const resetToStart = () => {
-    setActiveIndex(0);
-    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
     <section
       ref={sectionRef}
       id="journey-timeline"
       onKeyDown={handleKeyDown}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onPointerDown={() => setIsHeld(true)}
+      onPointerUp={() => setIsHeld(false)}
+      onPointerCancel={() => setIsHeld(false)}
+      onPointerLeave={() => setIsHeld(false)}
       aria-label={locale === "hi" ? "अपना दल (एस) एवं घाटमपुर विकास यात्रा" : "Apna Dal (S) & Ghatampur Journey Timeline"}
-      className="relative flex flex-col overflow-hidden bg-navy-950 text-white scroll-mt-0 lg:h-[100svh] lg:min-h-[640px]"
+      className="relative flex select-none flex-col overflow-hidden bg-navy-950 text-white scroll-mt-0 lg:h-[100svh] lg:min-h-[640px]"
     >
       {/* Apna Dal (S) signature top split bar */}
       <div className="party-split-bar relative z-20" aria-hidden="true" />
@@ -251,10 +246,11 @@ export function JourneyTimeline() {
                     >
                       {isActive && (
                         <span
-                          key={`${active.year}-${isPlaying ? "play" : "pause"}`}
-                          className={`block h-full w-full rounded-full bg-saffron-500 shadow-[0_0_8px_#FE7600] ${
-                            isPlaying ? "timeline-progress" : ""
-                          }`}
+                          key={active.year}
+                          style={{
+                            animationPlayState: isHeld ? "paused" : "running",
+                          }}
+                          className="timeline-progress block h-full w-full rounded-full bg-saffron-500 shadow-[0_0_8px_#FE7600]"
                         />
                       )}
                     </span>
@@ -267,56 +263,6 @@ export function JourneyTimeline() {
                 </div>
               );
             })}
-          </div>
-
-          {/* Prev / Next, Pause/Play & Reset Controls */}
-          <div className="flex shrink-0 items-center gap-1.5 pl-2 sm:gap-2 sm:pl-3">
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={
-                paused
-                  ? locale === "hi"
-                    ? "ऑटो-प्ले चालू करें"
-                    : "Resume auto-play"
-                  : locale === "hi"
-                    ? "ऑटो-प्ले रोकें"
-                    : "Pause auto-play"
-              }
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-saffron-500 hover:text-saffron-500"
-            >
-              {paused ? (
-                <Play className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Pause className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
-              disabled={activeIndex === 0}
-              aria-label={locale === "hi" ? "पिछला वर्ष" : "Previous milestone year"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-saffron-500 hover:text-saffron-500 disabled:opacity-30 disabled:hover:border-white/20 disabled:hover:text-white"
-            >
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveIndex((i) => Math.min(JOURNEY_MILESTONES.length - 1, i + 1))}
-              disabled={activeIndex === JOURNEY_MILESTONES.length - 1}
-              aria-label={locale === "hi" ? "अगला वर्ष" : "Next milestone year"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-saffron-500 hover:text-saffron-500 disabled:opacity-30 disabled:hover:border-white/20 disabled:hover:text-white"
-            >
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={resetToStart}
-              aria-label={locale === "hi" ? "1995 पर लौटें" : "Return to 1995 milestone"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-saffron-500 bg-saffron-500/20 text-white transition-colors hover:bg-saffron-500 hover:text-navy-950"
-            >
-              <ChevronUp className="h-5 w-5" aria-hidden="true" />
-            </button>
           </div>
         </div>
       </div>
