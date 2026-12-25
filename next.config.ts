@@ -4,12 +4,13 @@ const isProd = process.env.NODE_ENV === "production";
 
 const cspDirectives = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com" + (isProd ? "" : " 'unsafe-eval'"),
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://platform.twitter.com https://cdn.curator.io https://widgets.sociablekit.com" +
+    (isProd ? "" : " 'unsafe-eval'"),
+  "style-src 'self' 'unsafe-inline' https://cdn.curator.io https://widgets.sociablekit.com",
+  "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://challenges.cloudflare.com",
-  "frame-src https://challenges.cloudflare.com",
+  "connect-src 'self' https://challenges.cloudflare.com https://api.curator.io https://cdn.curator.io https://widgets.sociablekit.com https://data.accentapi.com https://syndication.twitter.com",
+  "frame-src https://challenges.cloudflare.com https://www.facebook.com https://platform.twitter.com https://syndication.twitter.com https://widgets.sociablekit.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

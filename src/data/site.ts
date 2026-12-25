@@ -59,8 +59,11 @@ export const SITE_CONFIG = {
     },
   },
   socials: {
-    facebook: "https://facebook.com",
-    x: "https://x.com",
+    facebook: "https://www.facebook.com/ApnaDal.Official/",
+    x: "https://x.com/ApnaDalOfficial",
+    xHandle: "ApnaDalOfficial",
+    // Optional: paste your Curator.io published script URL (e.g. https://cdn.curator.io/published/xxx.js)
+    curatorFeedScript: "",
     instagram: "https://instagram.com",
     youtube: "https://youtube.com",
   },

@@ -26,6 +26,7 @@ import { NEWS_ITEMS, WORK_FOCUS_AREAS } from "@/data/news";
 import { PARTY_LEADERS, NDA_LEADERS } from "@/data/leaders";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { JourneyTimeline } from "@/components/home/JourneyTimeline";
+import { SocialUpdatesSection } from "@/components/home/SocialUpdatesSection";
 
 const ACTION_ICONS = [FileText, Calendar, Users];
 
@@ -382,6 +383,9 @@ export function HomeView() {
           </div>
         </div>
       </section>
+
+      {/* Live News + X / Twitter + Facebook 3-column hub */}
+      <SocialUpdatesSection />
 
       {/* Social Connect Strip */}
       <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
