@@ -49,47 +49,9 @@ export function HeroCarousel() {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto grid max-w-[1240px] items-center gap-5 px-4 pt-6 pb-16 sm:px-6 lg:min-h-[540px] lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-0 lg:pt-10 lg:pb-16">
-        {/* Top-left NDA Leadership Portraits (renders first on mobile & top-left on desktop) */}
-        <div className="order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-end">
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 lg:mb-5 lg:justify-start">
-            {[
-              {
-                src: "/images/leadership/narendra-modi.webp",
-                name: locale === "hi" ? "श्री नरेंद्र मोदी" : "Shri Narendra Modi",
-                role: locale === "hi" ? "माननीय प्रधानमंत्री" : "Hon'ble PM",
-              },
-              {
-                src: "/images/leadership/yogi-adityanath.webp",
-                name: locale === "hi" ? "श्री योगी आदित्यनाथ" : "Shri Yogi Adityanath",
-                role: locale === "hi" ? "माननीय मुख्यमंत्री, उ.प्र." : "Hon'ble CM, UP",
-              },
-            ].map((leader) => (
-              <div
-                key={leader.src}
-                className="flex items-center gap-2 rounded-full border border-saffron-500/45 bg-navy-950/60 py-1 pl-1 pr-3 backdrop-blur-sm sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-3.5"
-              >
-                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-saffron-500 bg-white sm:h-14 sm:w-14">
-                  <Image
-                    src={leader.src}
-                    alt={`${leader.name} — ${leader.role}`}
-                    fill
-                    sizes="56px"
-                    className="object-cover object-top"
-                    priority
-                  />
-                </div>
-                <div className="leading-tight">
-                  <div className="text-[11px] font-bold text-white sm:text-sm">{leader.name}</div>
-                  <div className="text-[10px] font-medium text-[#FFC58A] sm:text-[11px]">{leader.role}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
+      <div className="relative mx-auto grid max-w-[1240px] items-center gap-5 px-4 pt-6 pb-16 sm:px-6 lg:min-h-[540px] lg:grid-cols-12 lg:gap-x-8 lg:pt-10 lg:pb-16">
         {/* Left: Editorial Copy */}
-        <div className="order-3 lg:order-2 lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:self-start lg:pb-4">
+        <div className="order-2 lg:order-1 lg:col-span-6 lg:self-center lg:pb-4">
           <div className="mb-4 inline-flex items-center rounded-full border border-saffron-500/50 bg-saffron-500/15 px-3.5 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
             {current.badge}
           </div>
@@ -168,7 +130,7 @@ export function HeroCarousel() {
         </div>
 
         {/* Right: Visual Stage */}
-        <div className="order-2 flex items-end justify-center lg:order-3 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-end lg:justify-end">
+        <div className="order-1 flex items-end justify-center lg:order-2 lg:col-span-6 lg:self-end lg:justify-end">
           {index === 0 ? (
             <div className="relative flex w-full max-w-[640px] flex-col items-center">
               <div className="relative flex w-full items-end justify-center gap-1 sm:gap-2">
