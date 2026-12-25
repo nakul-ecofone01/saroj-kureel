@@ -120,23 +120,6 @@ export function HomeView() {
               {copy.homeAbout.body}
             </p>
 
-            {/* Electoral Mandate Stats */}
-            <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {SITE_CONFIG.electionStats.map((stat) => (
-                <div
-                  key={stat.value}
-                  className="rounded-xl border border-border-subtle bg-surface-muted px-4 py-3.5"
-                >
-                  <div className="text-2xl font-bold text-navy-900 tabular-nums">
-                    {stat.value}
-                  </div>
-                  <div className="mt-0.5 text-xs font-medium text-text-secondary">
-                    {stat.label[locale]}
-                  </div>
-                </div>
-              ))}
-            </div>
-
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/about"

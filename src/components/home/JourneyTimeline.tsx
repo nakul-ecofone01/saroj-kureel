@@ -47,7 +47,7 @@ export function JourneyTimeline() {
       id="journey-timeline"
       onKeyDown={handleKeyDown}
       aria-label={locale === "hi" ? "अपना दल (एस) एवं घाटमपुर विकास यात्रा" : "Apna Dal (S) & Ghatampur Journey Timeline"}
-      className="relative overflow-hidden bg-navy-950 text-white scroll-mt-20"
+      className="relative flex flex-col overflow-hidden bg-navy-950 text-white scroll-mt-0 lg:h-[100svh] lg:min-h-[640px]"
     >
       {/* Apna Dal (S) signature top split bar */}
       <div className="party-split-bar relative z-20" aria-hidden="true" />
@@ -93,10 +93,10 @@ export function JourneyTimeline() {
         })}
       </nav>
 
-      {/* Main 2-column editorial stage */}
-      <div className="relative z-10 mx-auto grid max-w-[1240px] items-center gap-8 px-4 pt-12 pb-10 sm:px-6 lg:min-h-[540px] lg:grid-cols-12 lg:gap-10 lg:pt-14 lg:pb-12 xl:pr-14">
+      {/* Main 2-column editorial stage (locked single size across every year) */}
+      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 min-h-[600px] items-center gap-8 overflow-hidden px-4 pt-10 pb-8 sm:px-8 lg:min-h-0 lg:grid-cols-12 lg:gap-12 lg:px-12 lg:py-8 xl:pr-16">
         {/* Left: Heading, Year, Location & Verified Work */}
-        <div className="flex flex-col justify-center lg:col-span-6">
+        <div className="no-scrollbar flex max-h-full flex-col justify-center overflow-y-auto lg:col-span-6">
           <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FFC58A] sm:text-sm">
             <span className="h-0.5 w-6 bg-saffron-500" aria-hidden="true" />
             <span>
@@ -142,9 +142,9 @@ export function JourneyTimeline() {
         </div>
 
         {/* Right: Featured Portrait / Photo with Navy Vignette & Lower-Right Caption */}
-        <div className="flex flex-col items-end justify-end lg:col-span-6">
-          <div className="relative w-full overflow-hidden rounded-2xl border border-white/15 bg-navy-900/80 shadow-xl max-w-[560px]">
-            <div className="relative h-[300px] w-full sm:h-[360px] lg:h-[400px]">
+        <div className="flex flex-col items-end justify-center lg:col-span-6">
+          <div className="relative w-full max-w-[620px] overflow-hidden rounded-2xl border border-white/15 bg-navy-900/80 shadow-xl">
+            <div className="relative h-[300px] w-full sm:h-[360px] lg:h-[440px]">
               <Image
                 key={`${active.year}-${active.image}`}
                 src={active.image}
@@ -179,15 +179,15 @@ export function JourneyTimeline() {
             </div>
           </div>
 
-          <div className="mt-2 w-full max-w-[560px] pr-1 text-right text-[11px] italic text-white/60">
+          <div className="mt-2 w-full max-w-[620px] pr-1 text-right text-[11px] italic text-white/60">
             {active.credit[locale]}
           </div>
         </div>
       </div>
 
       {/* Bottom Interactive Horizontal Ruler Scrubber */}
-      <div className="relative z-20 border-t border-white/15 bg-navy-950/95">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5">
+      <div className="relative z-20 shrink-0 border-t border-white/15 bg-navy-950/95">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-3.5 lg:px-12">
           <div
             role="tablist"
             aria-label={locale === "hi" ? "ऐतिहासिक वर्ष चुनें" : "Select milestone year"}
