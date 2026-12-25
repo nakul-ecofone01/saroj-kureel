@@ -3,9 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
 import { getCopy } from "@/messages/dictionary";
+
+const HERO_AUTO_MS = 6500;
 
 export function HeroCarousel() {
   const { locale } = usePortal();
@@ -13,28 +14,28 @@ export function HeroCarousel() {
   const slides = copy.hero.slides;
 
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [isHeld, setIsHeld] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
+    if (isHeld) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
-    const timer = setInterval(() => {
+    const timer = setTimeout(() => {
       setIndex((prev) => (prev + 1) % slides.length);
-    }, 6500);
-    return () => clearInterval(timer);
-  }, [paused, slides.length]);
+    }, HERO_AUTO_MS);
+    return () => clearTimeout(timer);
+  }, [index, isHeld, slides.length]);
 
   const current = slides[index];
-  const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length);
-  const next = () => setIndex((i) => (i + 1) % slides.length);
 
   return (
     <section
-      className="relative overflow-hidden bg-navy-900 text-white"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      className="relative select-none overflow-hidden bg-navy-900 text-white"
+      onPointerDown={() => setIsHeld(true)}
+      onPointerUp={() => setIsHeld(false)}
+      onPointerCancel={() => setIsHeld(false)}
+      onPointerLeave={() => setIsHeld(false)}
       aria-roledescription="carousel"
       aria-label={locale === "hi" ? "मुख्य झलकियाँ" : "Featured highlights"}
     >
@@ -52,85 +53,73 @@ export function HeroCarousel() {
       <div className="relative mx-auto grid max-w-[1240px] items-center gap-5 px-4 pt-6 pb-16 sm:px-6 lg:min-h-[540px] lg:grid-cols-12 lg:gap-x-8 lg:pt-10 lg:pb-16">
         {/* Left: Editorial Copy */}
         <div className="order-2 lg:order-1 lg:col-span-6 lg:self-center lg:pb-4">
-          <div className="mb-4 inline-flex items-center rounded-full border border-saffron-500/50 bg-saffron-500/15 px-3.5 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
-            {current.badge}
+          <div key={index} className="timeline-slide-in">
+            <div className="mb-4 inline-flex items-center rounded-full border border-saffron-500/50 bg-saffron-500/15 px-3.5 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
+              {current.badge}
+            </div>
+
+            <h1 className="text-[clamp(1.9rem,4vw,3.1rem)] font-bold leading-[1.22] tracking-tight text-white">
+              {current.title}
+            </h1>
+
+            <p className="mt-3 text-base font-semibold text-[#FFBE7D] sm:text-lg">
+              {current.subtitle}
+            </p>
+
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+              {current.body}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+              <Link
+                href={current.primaryHref}
+                className="rounded-lg bg-saffron-500 px-6 py-3 text-sm font-bold text-navy-950 shadow-sm hover:bg-[#FF8C26] transition-colors"
+              >
+                {current.primaryCta}
+              </Link>
+              <Link
+                href={current.secondaryHref}
+                className="rounded-lg border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+              >
+                {current.secondaryCta}
+              </Link>
+            </div>
           </div>
 
-          <h1 className="text-[clamp(1.9rem,4vw,3.1rem)] font-bold leading-[1.22] tracking-tight text-white">
-            {current.title}
-          </h1>
-
-          <p className="mt-3 text-base font-semibold text-[#FFBE7D] sm:text-lg">
-            {current.subtitle}
-          </p>
-
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
-            {current.body}
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center gap-3.5">
-            <Link
-              href={current.primaryHref}
-              className="rounded-lg bg-saffron-500 px-6 py-3 text-sm font-bold text-navy-950 shadow-sm hover:bg-[#FF8C26] transition-colors"
-            >
-              {current.primaryCta}
-            </Link>
-            <Link
-              href={current.secondaryHref}
-              className="rounded-lg border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
-            >
-              {current.secondaryCta}
-            </Link>
-          </div>
-
-          {/* Carousel Controls */}
-          <div className="mt-8 flex items-center gap-3">
-            <div className="flex items-center gap-2" role="tablist" aria-label="Slide selector">
-              {slides.map((s, i) => (
-                <button
-                  key={s.title}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === index}
-                  aria-label={`Slide ${i + 1}`}
-                  onClick={() => setIndex(i)}
-                  className={`h-2.5 rounded-full transition-all ${
-                    i === index ? "w-8 bg-saffron-500" : "w-2.5 bg-white/35 hover:bg-white/60"
-                  }`}
-                />
-              ))}
-            </div>
-            <div className="ml-2 flex items-center gap-1.5">
+          {/* Minimal dot indicators with progress fill (hold anywhere on slide to pause) */}
+          <div className="mt-8 flex items-center gap-2" role="tablist" aria-label="Slide selector">
+            {slides.map((s, i) => (
               <button
+                key={s.title}
                 type="button"
-                onClick={prev}
-                aria-label={locale === "hi" ? "पिछली स्लाइड" : "Previous slide"}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white hover:bg-white/15"
+                role="tab"
+                aria-selected={i === index}
+                aria-label={`Slide ${i + 1}`}
+                onClick={() => setIndex(i)}
+                className={`h-2.5 overflow-hidden rounded-full transition-all ${
+                  i === index ? "w-10 bg-white/25" : "w-2.5 bg-white/35 hover:bg-white/60"
+                }`}
               >
-                <ChevronLeft className="h-4 w-4" />
+                {i === index && (
+                  <span
+                    key={index}
+                    style={{
+                      animationDuration: `${HERO_AUTO_MS}ms`,
+                      animationPlayState: isHeld ? "paused" : "running",
+                    }}
+                    className="timeline-progress block h-full w-full rounded-full bg-saffron-500"
+                  />
+                )}
               </button>
-              <button
-                type="button"
-                onClick={next}
-                aria-label={locale === "hi" ? "अगली स्लाइड" : "Next slide"}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white hover:bg-white/15"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? "Resume autoplay" : "Pause autoplay"}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white hover:bg-white/15"
-              >
-                {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-              </button>
-            </div>
+            ))}
           </div>
         </div>
 
         {/* Right: Visual Stage */}
-        <div className="order-1 flex items-end justify-center lg:order-2 lg:col-span-6 lg:self-end lg:justify-end">
+        <div
+          key={`media-${index}`}
+          className="timeline-image-in order-1 flex items-end justify-center lg:order-2 lg:col-span-6 lg:self-end lg:justify-end"
+        >
           {index === 0 ? (
             <div className="relative flex w-full max-w-[640px] flex-col items-center">
               <div className="relative flex w-full items-end justify-center gap-1 sm:gap-2">
