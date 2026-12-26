@@ -15,6 +15,7 @@ import {
   Vote,
 } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
+import { usePortalData } from "@/components/providers/PortalDataContext";
 import { SITE_CONFIG } from "@/data/site";
 
 const ADMINISTRATIVE_UNITS = [
@@ -70,6 +71,7 @@ const ADMINISTRATIVE_UNITS = [
 
 export default function ConstituencyPage() {
   const { locale } = usePortal();
+  const { settings } = usePortalData();
 
   const snapshotFacts = [
     {
@@ -79,12 +81,12 @@ export default function ConstituencyPage() {
     },
     {
       icon: Users,
-      val: "3,24,443",
+      val: settings.electorsCount || "3,24,443",
       label: locale === "hi" ? "कुल पंजीकृत मतदाता (ECI 2022)" : "Registered Electors (ECI 2022)",
     },
     {
       icon: Vote,
-      val: "60.89%",
+      val: settings.turnoutPercent || "60.89%",
       label:
         locale === "hi"
           ? "2022 मतदान प्रतिशत (1,96,466 मत)"
@@ -178,7 +180,7 @@ export default function ConstituencyPage() {
           <div className="lg:col-span-5 flex flex-col overflow-hidden rounded-lg border border-border-subtle bg-white">
             <div className="relative aspect-[16/9] w-full bg-surface-muted">
               <Image
-                src="/images/gallery/with-cm-yogi.webp"
+                src={settings.constituencyPhotoUrl || "/images/gallery/with-cm-yogi.webp"}
                 alt={
                   locale === "hi"
                     ? "घाटमपुर सांस्कृतिक धरोहर भेंट"
@@ -186,6 +188,7 @@ export default function ConstituencyPage() {
                 }
                 fill
                 sizes="(max-width: 1024px) 100vw, 480px"
+                unoptimized={(settings.constituencyPhotoUrl || "").startsWith("/api/") || /^https?:\/\//i.test(settings.constituencyPhotoUrl || "")}
                 className="object-cover object-top"
               />
             </div>
@@ -309,13 +312,13 @@ export default function ConstituencyPage() {
                   <dt className="text-text-secondary">
                     {locale === "hi" ? "प्राप्त मत" : "Votes Secured"}
                   </dt>
-                  <dd className="font-bold text-navy-900 tabular-nums">81,727 (41.60%)</dd>
+                  <dd className="font-bold text-navy-900 tabular-nums">{settings.votesSecured || "81,727 (41.60%)"}</dd>
                 </div>
                 <div className="flex justify-between gap-2 border-b border-border-subtle pb-1.5">
                   <dt className="text-text-secondary">
                     {locale === "hi" ? "विजय अंतर" : "Victory Margin"}
                   </dt>
-                  <dd className="font-bold text-saffron-700 tabular-nums">14,474 (~7.37%)</dd>
+                  <dd className="font-bold text-saffron-700 tabular-nums">{settings.victoryMargin || "14,474 (~7.37%)"}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt className="text-text-secondary">

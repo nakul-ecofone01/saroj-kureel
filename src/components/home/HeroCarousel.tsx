@@ -1,190 +1,38 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import React from "react";
 import Image from "next/image";
 import { usePortal } from "@/components/providers/PortalProviders";
-import { getCopy } from "@/messages/dictionary";
-
-const HERO_AUTO_MS = 6500;
+import { usePortalData } from "@/components/providers/PortalDataContext";
 
 export function HeroCarousel() {
   const { locale } = usePortal();
-  const copy = getCopy(locale);
-  const slides = copy.hero.slides;
-
-  const [index, setIndex] = useState(0);
-  const [isHeld, setIsHeld] = useState(false);
-
-  useEffect(() => {
-    if (isHeld) return;
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-    const timer = setTimeout(() => {
-      setIndex((prev) => (prev + 1) % slides.length);
-    }, HERO_AUTO_MS);
-    return () => clearTimeout(timer);
-  }, [index, isHeld, slides.length]);
-
-  const current = slides[index];
+  const { settings } = usePortalData();
+  const bannerUrl = settings.heroBannerUrl || "/images/hero-banner.webp";
 
   return (
     <section
-      className="relative select-none overflow-hidden bg-navy-900 text-white"
-      onPointerDown={() => setIsHeld(true)}
-      onPointerUp={() => setIsHeld(false)}
-      onPointerCancel={() => setIsHeld(false)}
-      onPointerLeave={() => setIsHeld(false)}
-      aria-roledescription="carousel"
-      aria-label={locale === "hi" ? "मुख्य झलकियाँ" : "Featured highlights"}
+      className="relative w-full overflow-hidden bg-navy-950"
+      aria-label={
+        locale === "hi"
+          ? "श्रीमती सरोज कुरील — मेरी जनता की सेवा ही मेरा संकल्प"
+          : "Smt. Saroj Kureel — Serving 218 Ghatampur (SC)"
+      }
     >
-      {/* Subtle geometric split inspired by Apna Dal (S) emblem */}
-      <div
-        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] bg-navy-800/80 lg:block"
-        style={{ clipPath: "polygon(16% 0, 100% 0, 100% 100%, 0% 100%)" }}
-        aria-hidden="true"
+      <Image
+        src={bannerUrl}
+        alt={
+          locale === "hi"
+            ? "श्रीमती सरोज कुरील जनसभा को संबोधित करते हुए — मेरी जनता की सेवा ही मेरा संकल्प"
+            : "Smt. Saroj Kureel addressing a public gathering — Serving the people is my resolve"
+        }
+        width={1862}
+        height={845}
+        sizes="100vw"
+        unoptimized
+        className="block w-full h-auto"
+        priority
       />
-      <div
-        className="pointer-events-none absolute right-0 top-0 h-1.5 w-full bg-saffron-500/90"
-        aria-hidden="true"
-      />
-
-      <div className="relative grid w-full items-center gap-5 px-4 pt-6 pb-16 sm:px-8 lg:min-h-[540px] lg:grid-cols-12 lg:gap-x-8 lg:px-12 lg:pt-10 lg:pb-16">
-        {/* Left: Editorial Copy */}
-        <div className="order-2 lg:order-1 lg:col-span-6 lg:self-center lg:pb-4">
-          <div key={index} className="timeline-slide-in">
-            <div className="mb-4 inline-flex items-center rounded-full border border-saffron-500/50 bg-saffron-500/15 px-3.5 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
-              {current.badge}
-            </div>
-
-            <h1 className="text-[clamp(1.9rem,4vw,3.1rem)] font-bold leading-[1.22] tracking-tight text-white">
-              {current.title}
-            </h1>
-
-            <p className="mt-3 text-base font-semibold text-[#FFBE7D] sm:text-lg">
-              {current.subtitle}
-            </p>
-
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
-              {current.body}
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
-              <Link
-                href={current.primaryHref}
-                className="rounded-lg bg-saffron-500 px-6 py-3 text-sm font-bold text-navy-950 shadow-sm hover:bg-[#FF8C26] transition-colors"
-              >
-                {current.primaryCta}
-              </Link>
-              <Link
-                href={current.secondaryHref}
-                className="rounded-lg border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
-              >
-                {current.secondaryCta}
-              </Link>
-            </div>
-          </div>
-
-          {/* Minimal dot indicators with progress fill (hold anywhere on slide to pause) */}
-          <div className="mt-8 flex items-center gap-2" role="tablist" aria-label="Slide selector">
-            {slides.map((s, i) => (
-              <button
-                key={s.title}
-                type="button"
-                role="tab"
-                aria-selected={i === index}
-                aria-label={`Slide ${i + 1}`}
-                onClick={() => setIndex(i)}
-                className={`h-2.5 overflow-hidden rounded-full transition-all ${
-                  i === index ? "w-10 bg-white/25" : "w-2.5 bg-white/35 hover:bg-white/60"
-                }`}
-              >
-                {i === index && (
-                  <span
-                    key={index}
-                    style={{
-                      animationDuration: `${HERO_AUTO_MS}ms`,
-                      animationPlayState: isHeld ? "paused" : "running",
-                    }}
-                    className="timeline-progress block h-full w-full rounded-full bg-saffron-500"
-                  />
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Right: Visual Stage */}
-        <div
-          key={`media-${index}`}
-          className="timeline-image-in order-1 flex items-end justify-center lg:order-2 lg:col-span-6 lg:self-end lg:justify-end"
-        >
-          {index === 0 ? (
-            <div className="relative flex w-full max-w-[640px] flex-col items-center">
-              <div className="relative flex w-full items-end justify-center gap-1 sm:gap-2">
-                {/* Smt. Anupriya Patel — National President, Apna Dal (S) */}
-                <div className="flex w-[49%] shrink-0 flex-col items-center">
-                  <div className="relative h-[200px] w-full sm:h-[290px] lg:h-[360px]">
-                    <Image
-                      src="/images/leadership/anupriya-patel.webp"
-                      alt={
-                        locale === "hi"
-                          ? "श्रीमती अनुप्रिया पटेल — राष्ट्रीय अध्यक्ष, अपना दल (एस)"
-                          : "Smt. Anupriya Patel — National President, Apna Dal (S)"
-                      }
-                      fill
-                      sizes="(max-width: 640px) 49vw, (max-width: 1024px) 300px, 310px"
-                      className="object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.38)]"
-                      priority
-                    />
-                  </div>
-                  <div className="z-10 mt-1.5 whitespace-nowrap rounded-full border border-saffron-500/60 bg-navy-950/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#FFC58A] shadow-sm sm:px-3.5 sm:py-1 sm:text-xs">
-                    {locale === "hi" ? "श्रीमती अनुप्रिया पटेल" : "Smt. Anupriya Patel"}
-                  </div>
-                </div>
-
-                {/* Smt. Saroj Kureel — MLA, 218 Ghatampur */}
-                <div className="flex w-[53%] shrink-0 flex-col items-center -ml-3 sm:-ml-5 lg:-ml-6">
-                  <div className="relative h-[228px] w-full sm:h-[325px] lg:h-[405px]">
-                    <Image
-                      src="/images/candidate/saroj-hero-cutout.webp"
-                      alt={
-                        locale === "hi"
-                          ? "श्रीमती सरोज कुरील — विधायक, 218 घाटमपुर (कानपुर नगर)"
-                          : "Smt. Saroj Kureel — MLA, 218 Ghatampur (Kanpur Nagar)"
-                      }
-                      fill
-                      sizes="(max-width: 640px) 53vw, (max-width: 1024px) 330px, 350px"
-                      className="object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.42)]"
-                      priority
-                    />
-                  </div>
-                  <div className="z-10 mt-1.5 whitespace-nowrap rounded-full border border-white/40 bg-saffron-500 px-2.5 py-0.5 text-[10px] font-bold text-navy-950 shadow-sm sm:px-3.5 sm:py-1 sm:text-xs">
-                    {locale === "hi" ? "श्रीमती सरोज कुरील" : "Smt. Saroj Kureel"}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="w-full py-4 lg:py-10">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-2 border-saffron-500/60 shadow-2xl">
-                <Image
-                  src={
-                    index === 1
-                      ? "/images/gallery/with-cm-yogi.webp"
-                      : "/images/gallery/ghatampur-meeting-sep2026.webp"
-                  }
-                  alt={current.subtitle}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 480px"
-                  className="object-cover object-top"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
     </section>
   );
 }

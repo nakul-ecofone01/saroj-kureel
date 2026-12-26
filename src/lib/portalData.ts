@@ -23,6 +23,17 @@ export interface LiveSiteSettings {
   announcement: string;
   showAnnouncement: boolean;
   defaultLanguage: "hi" | "en";
+  heroBannerUrl: string;
+  aboutPhotoUrl: string;
+  constituencyPhotoUrl: string;
+  homeAboutHeadingEn: string;
+  homeAboutHeadingHi: string;
+  homeAboutLeadEn: string;
+  homeAboutLeadHi: string;
+  electorsCount: string;
+  turnoutPercent: string;
+  votesSecured: string;
+  victoryMargin: string;
 }
 
 export interface PublicDistrictIssue {
@@ -36,6 +47,24 @@ export interface PublicDistrictIssue {
   date: string;
 }
 
+export interface TimelineOverride {
+  image?: string;
+  titleEn?: string;
+  titleHi?: string;
+  locationEn?: string;
+  locationHi?: string;
+  summaryEn?: string;
+  summaryHi?: string;
+  highlightsEn?: string;
+  highlightsHi?: string;
+  personNameEn?: string;
+  personNameHi?: string;
+  personRoleEn?: string;
+  personRoleHi?: string;
+  creditEn?: string;
+  creditHi?: string;
+}
+
 export interface PublicPortalData {
   source: "database" | "static";
   news: NewsItem[];
@@ -43,6 +72,8 @@ export interface PublicPortalData {
   ndaLeaders: PartyLeader[];
   partyLeaders: PartyLeader[];
   districtIssues: PublicDistrictIssue[];
+  timelineImages: Record<string, string>;
+  timelineOverrides: Record<string, TimelineOverride>;
   settings: LiveSiteSettings;
 }
 
@@ -132,6 +163,17 @@ function defaultSettings(): LiveSiteSettings {
     announcement: "",
     showAnnouncement: false,
     defaultLanguage: "hi",
+    heroBannerUrl: "/images/hero-banner.webp",
+    aboutPhotoUrl: "/images/candidate/saroj-vidhan-sabha.webp",
+    constituencyPhotoUrl: "/images/gallery/with-cm-yogi.webp",
+    homeAboutHeadingEn: "",
+    homeAboutHeadingHi: "",
+    homeAboutLeadEn: "",
+    homeAboutLeadHi: "",
+    electorsCount: "3,24,443",
+    turnoutPercent: "60.89%",
+    votesSecured: "81,727 (41.60%)",
+    victoryMargin: "14,474 (~7.37%)",
   };
 }
 
@@ -174,6 +216,8 @@ export function getStaticPortalData(): PublicPortalData {
     ndaLeaders: NDA_LEADERS,
     partyLeaders: PARTY_LEADERS,
     districtIssues: STATIC_DISTRICT_ISSUES,
+    timelineImages: {},
+    timelineOverrides: {},
     settings: defaultSettings(),
   };
 }
@@ -360,6 +404,34 @@ export async function getPublicPortalData(): Promise<PublicPortalData> {
           }))
         : fallback.districtIssues;
 
+    let timelineImages: Record<string, string> = {};
+    if (settingsMap.timelineImages) {
+      try {
+        const parsed = JSON.parse(settingsMap.timelineImages) as unknown;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          timelineImages = Object.fromEntries(
+            Object.entries(parsed as Record<string, unknown>).filter(
+              ([, v]) => typeof v === "string" && v.trim().length > 0
+            ) as Array<[string, string]>
+          );
+        }
+      } catch {
+        timelineImages = {};
+      }
+    }
+
+    let timelineOverrides: Record<string, TimelineOverride> = {};
+    if (settingsMap.timelineOverrides) {
+      try {
+        const parsed = JSON.parse(settingsMap.timelineOverrides) as unknown;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          timelineOverrides = parsed as Record<string, TimelineOverride>;
+        }
+      } catch {
+        timelineOverrides = {};
+      }
+    }
+
     return {
       source: "database",
       news: newsRows.length > 0 ? mapDbNews(newsRows) : fallback.news,
@@ -367,6 +439,8 @@ export async function getPublicPortalData(): Promise<PublicPortalData> {
       ndaLeaders: hasCustomLeaders ? mappedLeaders.nda : fallback.ndaLeaders,
       partyLeaders: hasCustomLeaders ? mappedLeaders.party : fallback.partyLeaders,
       districtIssues,
+      timelineImages,
+      timelineOverrides,
       settings: {
         mlaName: settingsMap.mlaName || base.mlaName,
         constituency: settingsMap.constituency || base.constituency,
@@ -385,6 +459,17 @@ export async function getPublicPortalData(): Promise<PublicPortalData> {
         announcement: settingsMap.announcement || "",
         showAnnouncement: settingsMap.showAnnouncement === "true",
         defaultLanguage: settingsMap.defaultLanguage === "en" ? "en" : "hi",
+        heroBannerUrl: settingsMap.heroBannerUrl || base.heroBannerUrl,
+        aboutPhotoUrl: settingsMap.aboutPhotoUrl || base.aboutPhotoUrl,
+        constituencyPhotoUrl: settingsMap.constituencyPhotoUrl || base.constituencyPhotoUrl,
+        homeAboutHeadingEn: settingsMap.homeAboutHeadingEn || "",
+        homeAboutHeadingHi: settingsMap.homeAboutHeadingHi || "",
+        homeAboutLeadEn: settingsMap.homeAboutLeadEn || "",
+        homeAboutLeadHi: settingsMap.homeAboutLeadHi || "",
+        electorsCount: settingsMap.electorsCount || base.electorsCount,
+        turnoutPercent: settingsMap.turnoutPercent || base.turnoutPercent,
+        votesSecured: settingsMap.votesSecured || base.votesSecured,
+        victoryMargin: settingsMap.victoryMargin || base.victoryMargin,
       },
     };
   } catch {

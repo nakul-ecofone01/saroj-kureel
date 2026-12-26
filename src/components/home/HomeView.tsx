@@ -64,11 +64,11 @@ export function HomeView() {
   const partyLabel = resolveSettingText(settings.party, SITE_CONFIG.party, locale);
 
   return (
-    <>
+    <div className="portal-snap-root">
       <HeroCarousel />
 
-      {/* Overlapping Citizen Quick Action Hub (bjp.org engagement pattern) */}
-      <section className="relative z-10 w-full -mt-10 px-4 sm:px-8 lg:px-12" aria-label={locale === "hi" ? "त्वरित सेवाएं" : "Quick actions"}>
+      {/* Citizen Quick Action Hub */}
+      <section className="relative z-10 w-full pt-6 px-4 sm:px-8 lg:px-12" aria-label={locale === "hi" ? "त्वरित सेवाएं" : "Quick actions"}>
         <div className="grid gap-4 md:grid-cols-3">
           {copy.quickActions.map((action, idx) => {
             const Icon = ACTION_ICONS[idx];
@@ -109,10 +109,11 @@ export function HomeView() {
               <div className="party-split-bar" aria-hidden="true" />
               <div className="relative aspect-square w-full bg-surface-muted">
                 <Image
-                  src="/images/candidate/saroj-vidhan-sabha.webp"
+                  src={settings.aboutPhotoUrl || "/images/candidate/saroj-vidhan-sabha.webp"}
                   alt={locale === "hi" ? "उत्तर प्रदेश विधानसभा में श्रीमती सरोज कुरील" : "Smt. Saroj Kureel inside UP Vidhan Sabha"}
                   fill
                   sizes="(max-width: 1024px) 100vw, 460px"
+                  unoptimized={(settings.aboutPhotoUrl || "").startsWith("/api/") || /^https?:\/\//i.test(settings.aboutPhotoUrl || "")}
                   className="object-cover object-top"
                 />
               </div>
@@ -130,10 +131,10 @@ export function HomeView() {
               <span>{copy.homeAbout.eyebrow}</span>
             </div>
             <h2 className="text-[clamp(1.65rem,3vw,2.35rem)] font-bold text-navy-900 leading-tight">
-              {copy.homeAbout.heading}
+              {(locale === "hi" ? settings.homeAboutHeadingHi : settings.homeAboutHeadingEn) || copy.homeAbout.heading}
             </h2>
             <p className="mt-4 text-base font-medium text-text-primary leading-relaxed">
-              {copy.homeAbout.lead}
+              {(locale === "hi" ? settings.homeAboutLeadHi : settings.homeAboutLeadEn) || copy.homeAbout.lead}
             </p>
             <p className="mt-3 text-sm text-text-secondary leading-relaxed sm:text-base">
               {copy.homeAbout.body}
@@ -549,6 +550,6 @@ export function HomeView() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

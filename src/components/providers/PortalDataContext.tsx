@@ -14,6 +14,8 @@ const FALLBACK_PORTAL_DATA: PublicPortalData = {
   ndaLeaders: NDA_LEADERS,
   partyLeaders: PARTY_LEADERS,
   districtIssues: [],
+  timelineImages: {},
+  timelineOverrides: {},
   settings: {
     mlaName: SITE_CONFIG.candidateName.en,
     constituency: SITE_CONFIG.constituency.en,
@@ -32,6 +34,17 @@ const FALLBACK_PORTAL_DATA: PublicPortalData = {
     announcement: "",
     showAnnouncement: false,
     defaultLanguage: "hi",
+    heroBannerUrl: "/images/hero-banner.webp",
+    aboutPhotoUrl: "/images/candidate/saroj-vidhan-sabha.webp",
+    constituencyPhotoUrl: "/images/gallery/with-cm-yogi.webp",
+    homeAboutHeadingEn: "",
+    homeAboutHeadingHi: "",
+    homeAboutLeadEn: "",
+    homeAboutLeadHi: "",
+    electorsCount: "3,24,443",
+    turnoutPercent: "60.89%",
+    votesSecured: "81,727 (41.60%)",
+    victoryMargin: "14,474 (~7.37%)",
   },
 };
 

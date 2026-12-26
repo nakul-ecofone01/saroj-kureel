@@ -19,6 +19,19 @@ const ALLOWED_KEYS = new Set([
   "announcement",
   "showAnnouncement",
   "defaultLanguage",
+  "timelineImages",
+  "timelineOverrides",
+  "heroBannerUrl",
+  "aboutPhotoUrl",
+  "constituencyPhotoUrl",
+  "homeAboutHeadingEn",
+  "homeAboutHeadingHi",
+  "homeAboutLeadEn",
+  "homeAboutLeadHi",
+  "electorsCount",
+  "turnoutPercent",
+  "votesSecured",
+  "victoryMargin",
 ]);
 
 export async function GET(request: Request) {

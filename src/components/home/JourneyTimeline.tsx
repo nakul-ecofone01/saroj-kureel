@@ -4,12 +4,14 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
+import { usePortalData } from "@/components/providers/PortalDataContext";
 import { JOURNEY_MILESTONES } from "@/data/timeline";
 
 const AUTO_ADVANCE_MS = 5500;
 
 export function JourneyTimeline() {
   const { locale } = usePortal();
+  const { timelineImages, timelineOverrides } = usePortalData();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHeld, setIsHeld] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -17,7 +19,46 @@ export function JourneyTimeline() {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const mountedRef = useRef(false);
 
-  const active = JOURNEY_MILESTONES[activeIndex];
+  const base = JOURNEY_MILESTONES[activeIndex];
+  const ov = timelineOverrides[base.year] || {};
+  const splitTags = (raw: string | undefined, fallback: string[]) => {
+    if (!raw || !raw.trim()) return fallback;
+    return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  };
+  const active = {
+    ...base,
+    image: ov.image?.trim() || timelineImages[base.year] || base.image,
+    location: {
+      en: ov.locationEn?.trim() || base.location.en,
+      hi: ov.locationHi?.trim() || base.location.hi,
+    },
+    title: {
+      en: ov.titleEn?.trim() || base.title.en,
+      hi: ov.titleHi?.trim() || base.title.hi,
+    },
+    summary: {
+      en: ov.summaryEn?.trim() || base.summary.en,
+      hi: ov.summaryHi?.trim() || base.summary.hi,
+    },
+    highlights: {
+      en: splitTags(ov.highlightsEn, base.highlights.en),
+      hi: splitTags(ov.highlightsHi, base.highlights.hi),
+    },
+    personName: {
+      en: ov.personNameEn?.trim() || base.personName.en,
+      hi: ov.personNameHi?.trim() || base.personName.hi,
+    },
+    personRole: {
+      en: ov.personRoleEn?.trim() || base.personRole.en,
+      hi: ov.personRoleHi?.trim() || base.personRole.hi,
+    },
+    credit: {
+      en: ov.creditEn?.trim() || base.credit.en,
+      hi: ov.creditHi?.trim() || base.credit.hi,
+    },
+  };
+  const activeImage = active.image;
+  const hasCustomImage = Boolean(ov.image?.trim() || timelineImages[base.year]);
 
   useEffect(() => {
     if (isHeld) return;
@@ -38,7 +79,6 @@ export function JourneyTimeline() {
       mountedRef.current = true;
       return;
     }
-    // Scroll only the horizontal ruler so auto-advance never hijacks vertical page scroll.
     const container = tablistRef.current;
     const btn = tabRefs.current[activeIndex];
     if (container && btn) {
@@ -73,24 +113,33 @@ export function JourneyTimeline() {
       {/* Apna Dal (S) signature top split bar */}
       <div className="party-split-bar relative z-20" aria-hidden="true" />
 
-      {/* Atmospheric navy-blended backdrop */}
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-        <Image
-          src="/images/gallery/ghatampur-meeting-sep2026.webp"
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover object-center opacity-[0.09] grayscale contrast-125"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-900/90 to-navy-950/95" />
+      {/* Full-bleed zoomed milestone backdrop (no inner box) */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div
-          className="absolute inset-y-0 right-0 hidden w-[46%] bg-navy-800/35 lg:block"
-          style={{ clipPath: "polygon(18% 0, 100% 0, 100% 100%, 0% 100%)" }}
-        />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-navy-950 to-transparent" />
+          key={`${active.year}-${activeImage}`}
+          className="timeline-image-in absolute inset-0 scale-105"
+        >
+          <Image
+            src={activeImage}
+            alt=""
+            fill
+            sizes="100vw"
+            unoptimized={activeImage.startsWith("/api/") || /^https?:\/\//i.test(activeImage)}
+            className={
+              active.imageMode === "cutout" && !hasCustomImage
+                ? "object-contain object-right-bottom opacity-85 lg:scale-110"
+                : "object-cover object-top opacity-75"
+            }
+            priority={activeIndex === 0}
+          />
+        </div>
+        {/* Smooth navy directional scrim so text on the left stays crisp */}
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/80 to-navy-950/20" />
+        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-navy-950 via-navy-950/70 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-navy-950/60 to-transparent" />
       </div>
 
-      {/* Scoped right-edge vertical dot indicator (desktop) */}
+      {/* Right-edge vertical dot indicator (desktop) */}
       <nav
         aria-label={locale === "hi" ? "टाइमलाइन बिंदु नेविगेशन" : "Timeline milestone dots"}
         className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center gap-2 xl:right-6 xl:flex"
@@ -107,17 +156,16 @@ export function JourneyTimeline() {
               className={`h-2.5 w-2.5 rounded-full transition-all focus-visible:outline-saffron-500 ${
                 isActive
                   ? "scale-125 bg-saffron-500 shadow-[0_0_8px_#FE7600]"
-                  : "bg-white/30 hover:bg-white/75"
+                  : "bg-white/35 hover:bg-white/80"
               }`}
             />
           );
         })}
       </nav>
 
-      {/* Main 2-column editorial stage (locked single size across every year) */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 min-h-[600px] items-center gap-8 overflow-hidden px-4 pt-10 pb-8 sm:px-8 lg:min-h-0 lg:grid-cols-12 lg:gap-12 lg:px-12 lg:py-8 xl:pr-16">
-        {/* Left: Heading, Year, Location & Verified Work */}
-        <div className="no-scrollbar flex max-h-full flex-col justify-center overflow-y-auto lg:col-span-6">
+      {/* Main full-width editorial stage */}
+      <div className="relative z-10 flex w-full flex-1 min-h-[540px] flex-col justify-between px-4 pt-10 pb-6 sm:px-8 lg:min-h-0 lg:px-12 lg:py-10 xl:pr-16">
+        <div className="my-auto max-w-2xl">
           <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FFC58A] sm:text-sm">
             <span className="h-0.5 w-6 bg-saffron-500" aria-hidden="true" />
             <span>
@@ -137,7 +185,7 @@ export function JourneyTimeline() {
               >
                 {active.year}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-500/50 bg-saffron-500/15 px-3 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-500/60 bg-navy-950/60 px-3 py-1 text-xs font-semibold text-[#FFC58A] sm:text-sm">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-saffron-500" aria-hidden="true" />
                 <span>{active.location[locale]}</span>
               </span>
@@ -147,7 +195,7 @@ export function JourneyTimeline() {
               {active.title[locale]}
             </h3>
 
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">
               {active.summary[locale]}
             </p>
 
@@ -155,7 +203,7 @@ export function JourneyTimeline() {
               {active.highlights[locale].map((tag) => (
                 <li
                   key={tag}
-                  className="rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/95 sm:text-[13px]"
+                  className="rounded-md border border-white/25 bg-navy-950/55 px-3 py-1.5 text-xs font-medium text-white sm:text-[13px]"
                 >
                   {tag}
                 </li>
@@ -164,47 +212,15 @@ export function JourneyTimeline() {
           </div>
         </div>
 
-        {/* Right: Featured Portrait / Photo with Navy Vignette & Lower-Right Caption */}
-        <div className="flex flex-col items-end justify-center lg:col-span-6">
-          <div className="relative w-full max-w-[620px] overflow-hidden rounded-2xl border border-white/15 bg-navy-900/80 shadow-xl">
-            <div
-              key={`${active.year}-${active.image}`}
-              className="timeline-image-in relative h-[300px] w-full sm:h-[360px] lg:h-[440px]"
-            >
-              <Image
-                src={active.image}
-                alt={active.imageAlt[locale]}
-                fill
-                sizes="(max-width: 1024px) 100vw, 560px"
-                className={
-                  active.imageMode === "cutout"
-                    ? "object-contain object-bottom pt-4"
-                    : "object-cover object-top"
-                }
-              />
-              {/* Soft navy vignettes fading smoothly into the dark navy ground */}
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy-950/35 via-transparent to-navy-950/20"
-                aria-hidden="true"
-              />
-              <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-navy-950 via-navy-950/60 to-transparent"
-                aria-hidden="true"
-              />
-
-              {/* Lower-right editorial caption matching Stitch layout */}
-              <div className="absolute bottom-4 right-5 z-10 max-w-[85%] text-right sm:bottom-5 sm:right-6">
-                <div className="text-base font-bold leading-snug text-white sm:text-lg">
-                  {active.personName[locale]}
-                </div>
-                <div className="text-xs font-medium text-[#FFC58A] sm:text-sm">
-                  {active.personRole[locale]}
-                </div>
-              </div>
-            </div>
+        {/* Lower-right floating caption (no card box) */}
+        <div className="mt-6 self-end text-right xl:pr-4">
+          <div className="text-base font-bold leading-snug text-white sm:text-lg drop-shadow">
+            {active.personName[locale]}
           </div>
-
-          <div className="mt-2 w-full max-w-[620px] pr-1 text-right text-[11px] italic text-white/60">
+          <div className="text-xs font-medium text-[#FFC58A] sm:text-sm drop-shadow">
+            {active.personRole[locale]}
+          </div>
+          <div className="mt-0.5 text-[11px] italic text-white/70">
             {active.credit[locale]}
           </div>
         </div>
@@ -212,7 +228,7 @@ export function JourneyTimeline() {
 
       {/* Bottom Interactive Horizontal Ruler Scrubber */}
       <div className="relative z-20 shrink-0 border-t border-white/15 bg-navy-950/95">
-        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-3.5 lg:px-12">
+        <div className="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-3.5 lg:px-12">
           <div
             ref={tablistRef}
             role="tablist"

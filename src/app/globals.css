@@ -163,8 +163,23 @@ body {
   animation-play-state: paused;
 }
 
+@media (min-width: 768px) {
+  html:has(.portal-snap-root) {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 88px;
+  }
+
+  .portal-snap-root > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
+  html:has(.portal-snap-root) {
+    scroll-snap-type: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
