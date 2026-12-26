@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { db, hasDatabaseConfigured } from "./prisma";
 import { SITE_CONFIG, type BilingualText } from "@/data/site";
 import { NEWS_ITEMS, type NewsItem } from "@/data/news";
@@ -351,7 +352,7 @@ function mapDbLeaders(
   };
 }
 
-export async function getPublicPortalData(): Promise<PublicPortalData> {
+async function fetchPublicPortalDataUncached(): Promise<PublicPortalData> {
   const fallback = getStaticPortalData();
   if (!hasDatabaseConfigured()) {
     return fallback;
@@ -476,6 +477,12 @@ export async function getPublicPortalData(): Promise<PublicPortalData> {
     return fallback;
   }
 }
+
+export const getPublicPortalData = unstable_cache(
+  fetchPublicPortalDataUncached,
+  ["public-portal-data-v1"],
+  { revalidate: 60, tags: ["portal-data"] }
+);
 
 export async function getPublicNewsArticle(slugOrId: string): Promise<NewsItem | null> {
   const staticMatch = NEWS_ITEMS.find((n) => n.slug === slugOrId);

@@ -26,12 +26,13 @@ export function HeroCarousel() {
             ? "श्रीमती सरोज कुरील जनसभा को संबोधित करते हुए — मेरी जनता की सेवा ही मेरा संकल्प"
             : "Smt. Saroj Kureel addressing a public gathering — Serving the people is my resolve"
         }
-        width={1862}
-        height={845}
+        width={1600}
+        height={726}
         sizes="100vw"
-        unoptimized
+        unoptimized={bannerUrl.startsWith("/api/") || /^https?:\/\//i.test(bannerUrl)}
         className="block w-full h-auto"
         priority
+        fetchPriority="high"
       />
     </section>
   );

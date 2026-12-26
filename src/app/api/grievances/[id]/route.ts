@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { db, hasDatabaseConfigured } from "@/lib/prisma";
 import { authFromRequest } from "@/lib/adminAuth";
 import { ADMIN_STATUS_KEYS } from "@/lib/adminI18n";
@@ -33,6 +33,7 @@ export async function PUT(
             : existing.adminNote,
       },
     });
+    revalidateTag("portal-data", { expire: 0 });
     revalidatePath("/", "layout");
     return NextResponse.json(row);
   } catch {

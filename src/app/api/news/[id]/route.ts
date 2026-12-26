@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { db, hasDatabaseConfigured } from "@/lib/prisma";
 import { authFromRequest } from "@/lib/adminAuth";
 import { NEWS_CATEGORIES } from "@/lib/adminI18n";
@@ -37,6 +37,7 @@ export async function PUT(
         published: b.published !== undefined ? Boolean(b.published) : existing.published,
       },
     });
+    revalidateTag("portal-data", { expire: 0 });
     revalidatePath("/", "layout");
     return NextResponse.json(row);
   } catch {
@@ -55,6 +56,7 @@ export async function DELETE(
   const { id } = await params;
   try {
     await db.newsItem.delete({ where: { id } });
+    revalidateTag("portal-data", { expire: 0 });
     revalidatePath("/", "layout");
     return NextResponse.json({ ok: true });
   } catch {
