@@ -58,7 +58,15 @@ jobs:
           EOF
           tar -czf standalone.tar.gz --exclude='.env' -C .next/standalone .
 
+      - name: Upload standalone bundle artifact (manual fallback)
+        uses: actions/upload-artifact@v4
+        with:
+          name: saroj-kureel-standalone
+          path: standalone.tar.gz
+          retention-days: 14
+
       - name: Upload and restart on Kloudbean
+        continue-on-error: true
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
