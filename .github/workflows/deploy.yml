@@ -1,0 +1,82 @@
+name: Deploy to Kloudbean
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: kloudbean-deploy
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build standalone bundle
+        run: |
+          npm run build
+          rm -rf .next/standalone/.next/static .next/standalone/public .next/standalone/.env
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+
+      - name: Patch package.json and server.js for Kloudbean
+        run: |
+          node <<'EOF'
+          const fs = require("fs");
+          const pkgPath = ".next/standalone/package.json";
+          const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+          pkg.scripts = { ...pkg.scripts, start: "node server.js" };
+          fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+
+          const srvPath = ".next/standalone/server.js";
+          const loader = [
+            "try {",
+            "  for (const line of require('fs').readFileSync(require('path').join(__dirname, '.env'), 'utf8').split(/\\r?\\n/)) {",
+            "    const m = line.match(/^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*)\\s*$/);",
+            "    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^['\"]|['\"]$/g, '');",
+            "  }",
+            "} catch {}",
+            "if (!process.env.PORT && process.argv[2]) process.env.PORT = process.argv[2];",
+            "",
+          ].join("\n");
+          fs.writeFileSync(srvPath, loader + fs.readFileSync(srvPath, "utf8"));
+          EOF
+          tar -czf standalone.tar.gz --exclude='.env' -C .next/standalone .
+
+      - name: Upload and restart on Kloudbean
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          APP_DIR: /home/cld-li7235587/kb_dz957labr8/nodespm-src
+          SERVICE_NAME: nodespm_kb_dz957labr8
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSHPASS" ]; then
+            echo "Missing SSH_HOST, SSH_USER, or SSH_PASSWORD repository secret." >&2
+            exit 1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+          sshpass -e scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P "$SSH_PORT" standalone.tar.gz "$SSH_USER@$SSH_HOST:/tmp/saroj-kureel-standalone.tar.gz"
+          sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            "tar -xzf /tmp/saroj-kureel-standalone.tar.gz --exclude='.env' --no-same-owner --overwrite -C '$APP_DIR' && \
+             rm -f /tmp/saroj-kureel-standalone.tar.gz && \
+             sudo /usr/sbin/service '$SERVICE_NAME' restart && \
+             sleep 4 && \
+             sudo /usr/sbin/service '$SERVICE_NAME' status --no-pager && \
+             curl -fsS -o /dev/null -w 'HEALTH: HTTP %{http_code}\n' http://127.0.0.1:4036/"
