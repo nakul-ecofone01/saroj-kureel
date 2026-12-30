@@ -61,6 +61,11 @@ jobs:
 
           const srvPath = ".next/standalone/server.js";
           const loader = [
+            "const _vmPath = require('path').join(__dirname, 'vendor_modules');",
+            "if (require('fs').existsSync(_vmPath)) {",
+            "  process.env.NODE_PATH = _vmPath + (process.env.NODE_PATH ? require('path').delimiter + process.env.NODE_PATH : '');",
+            "  require('module').Module._initPaths();",
+            "}",
             "try {",
             "  for (const line of require('fs').readFileSync(require('path').join(__dirname, '.env'), 'utf8').split(/\\r?\\n/)) {",
             "    const m = line.match(/^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*)\\s*$/);",
@@ -84,7 +89,8 @@ jobs:
       - name: Push pre-built bundle to deploy branch
         run: |
           cd .next/standalone
-          rm -rf .git .env
+          rm -rf .git .env vendor_modules
+          mv node_modules vendor_modules
           git init -b deploy
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
