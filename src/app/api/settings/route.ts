@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { invalidatePortalCache } from "@/lib/portalCache";
 import { db, hasDatabaseConfigured } from "@/lib/prisma";
 import { authFromRequest } from "@/lib/adminAuth";
 
@@ -81,8 +81,7 @@ export async function PUT(request: Request) {
     }
 
     await Promise.all(ops);
-    revalidateTag("portal-data", { expire: 0 });
-    revalidatePath("/", "layout");
+    invalidatePortalCache();
 
     const rows = await db.siteSetting.findMany();
     const map: Record<string, string> = {};

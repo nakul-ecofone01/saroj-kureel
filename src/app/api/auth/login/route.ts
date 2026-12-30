@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db, hasDatabaseConfigured } from "@/lib/prisma";
 import { COOKIE_NAME, sessionCookieOptions, signSession } from "@/lib/adminAuth";
-import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { checkRateLimitAsync, getClientIp, rateLimitHeaders } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   if (!hasDatabaseConfigured()) {
@@ -12,11 +12,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const rl = checkRateLimit(`admin-login:${getClientIp(request)}`);
+  const rl = await checkRateLimitAsync(`admin-login:${getClientIp(request)}`, {
+    limit: 5,
+    windowMs: 15 * 60 * 1000,
+  });
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Too many sign-in attempts. Please wait ${rl.retryAfterSec}s.` },
-      { status: 429 }
+      { status: 429, headers: rateLimitHeaders(rl) }
     );
   }
 

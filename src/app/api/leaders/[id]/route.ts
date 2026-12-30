@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { invalidatePortalCache } from "@/lib/portalCache";
 import { db, hasDatabaseConfigured } from "@/lib/prisma";
 import { authFromRequest } from "@/lib/adminAuth";
 import { LEADER_KINDS } from "@/lib/adminI18n";
@@ -39,8 +39,7 @@ export async function PUT(
           : existing.sortOrder,
       },
     });
-    revalidateTag("portal-data", { expire: 0 });
-    revalidatePath("/", "layout");
+    invalidatePortalCache();
     return NextResponse.json(row);
   } catch {
     return NextResponse.json({ error: "bad request" }, { status: 400 });
@@ -58,8 +57,7 @@ export async function DELETE(
   const { id } = await params;
   try {
     await db.leader.delete({ where: { id } });
-    revalidateTag("portal-data", { expire: 0 });
-    revalidatePath("/", "layout");
+    invalidatePortalCache();
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "not found" }, { status: 404 });

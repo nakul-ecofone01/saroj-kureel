@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, hasDatabaseConfigured } from "@/lib/prisma";
-import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { checkRateLimitAsync, getClientIp, rateLimitHeaders } from "@/lib/rateLimit";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import { generateTicketId } from "@/lib/ticketId";
 import { GRIEVANCE_CATEGORIES } from "@/lib/adminI18n";
 import { appointmentSchema, grievanceSchema, volunteerSchema } from "@/lib/validation";
@@ -90,30 +91,80 @@ async function nextSequenceTicket(prefix: "GRV" | "APT" | "VOL", model: "grievan
   }
 }
 
-function precheckIntake(request: Request, bucketKey: string): NextResponse | null {
+const MAX_INTAKE_BODY_BYTES = 32 * 1024; // 32 KB ceiling against payload flooding
+const INTAKE_RATE_LIMIT = { limit: 6, windowMs: 15 * 60 * 1000 };
+
+async function precheckIntake(
+  request: Request,
+  bucketKey: string
+): Promise<NextResponse | null> {
   if (!isAllowedOrigin(request)) {
     return NextResponse.json({ ok: false, message: "Forbidden origin" }, { status: 403 });
   }
-  const rl = checkRateLimit(`${bucketKey}:${getClientIp(request)}`);
+  const contentLength = Number(request.headers.get("content-length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_INTAKE_BODY_BYTES) {
+    return NextResponse.json({ ok: false, message: "Request payload too large" }, { status: 413 });
+  }
+  const rl = await checkRateLimitAsync(`${bucketKey}:${getClientIp(request)}`, INTAKE_RATE_LIMIT);
   if (!rl.allowed) {
     return NextResponse.json(
       { ok: false, message: `Too many requests. Try again in ${rl.retryAfterSec}s.` },
-      { status: 429 }
+      { status: 429, headers: rateLimitHeaders(rl) }
     );
   }
   return null;
 }
 
-export async function handleGrievancePost(request: Request): Promise<NextResponse> {
-  const blocked = precheckIntake(request, "grievance");
-  if (blocked) return blocked;
+async function parseAndVerifyIntake(
+  request: Request
+): Promise<{ raw: Record<string, unknown> } | { error: NextResponse }> {
+  let rawText = "";
+  try {
+    rawText = await request.text();
+  } catch {
+    return { error: NextResponse.json({ ok: false, message: "Invalid request body" }, { status: 400 }) };
+  }
+  if (rawText.length > MAX_INTAKE_BODY_BYTES) {
+    return { error: NextResponse.json({ ok: false, message: "Request payload too large" }, { status: 413 }) };
+  }
 
   let raw: Record<string, unknown>;
   try {
-    raw = (await request.json()) as Record<string, unknown>;
+    const parsed = JSON.parse(rawText);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { error: NextResponse.json({ ok: false, message: "Invalid JSON payload" }, { status: 400 }) };
+    }
+    raw = parsed as Record<string, unknown>;
   } catch {
-    return NextResponse.json({ ok: false, message: "Invalid JSON payload" }, { status: 400 });
+    return { error: NextResponse.json({ ok: false, message: "Invalid JSON payload" }, { status: 400 }) };
   }
+
+  const token =
+    typeof raw.turnstileToken === "string"
+      ? raw.turnstileToken
+      : typeof raw["cf-turnstile-response"] === "string"
+        ? (raw["cf-turnstile-response"] as string)
+        : undefined;
+  const captcha = await verifyTurnstileToken(token, getClientIp(request));
+  if (!captcha.ok) {
+    return {
+      error: NextResponse.json(
+        { ok: false, message: captcha.error || "Verification failed" },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return { raw };
+}
+
+export async function handleGrievancePost(request: Request): Promise<NextResponse> {
+  const blocked = await precheckIntake(request, "grievance");
+  if (blocked) return blocked;
+
+  const parsedBody = await parseAndVerifyIntake(request);
+  if ("error" in parsedBody) return parsedBody.error;
+  const { raw } = parsedBody;
 
   let data: {
     name: string;
@@ -237,15 +288,12 @@ export async function handleGrievancePost(request: Request): Promise<NextRespons
 }
 
 export async function handleAppointmentPost(request: Request): Promise<NextResponse> {
-  const blocked = precheckIntake(request, "appointment");
+  const blocked = await precheckIntake(request, "appointment");
   if (blocked) return blocked;
 
-  let raw: Record<string, unknown>;
-  try {
-    raw = (await request.json()) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ ok: false, message: "Invalid JSON payload" }, { status: 400 });
-  }
+  const parsedBody = await parseAndVerifyIntake(request);
+  if ("error" in parsedBody) return parsedBody.error;
+  const { raw } = parsedBody;
 
   let data: {
     name: string;
@@ -343,15 +391,12 @@ export async function handleAppointmentPost(request: Request): Promise<NextRespo
 }
 
 export async function handleVolunteerPost(request: Request): Promise<NextResponse> {
-  const blocked = precheckIntake(request, "volunteer");
+  const blocked = await precheckIntake(request, "volunteer");
   if (blocked) return blocked;
 
-  let raw: Record<string, unknown>;
-  try {
-    raw = (await request.json()) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ ok: false, message: "Invalid JSON payload" }, { status: 400 });
-  }
+  const parsedBody = await parseAndVerifyIntake(request);
+  if ("error" in parsedBody) return parsedBody.error;
+  const { raw } = parsedBody;
 
   let data: {
     name: string;

@@ -1,5 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { db, hasDatabaseConfigured } from "./prisma";
+import { PORTAL_CACHE_TAG, PORTAL_REDIS_KEY } from "./portalCache";
+import { redisGetJson, redisSetJson } from "./redis";
 import { SITE_CONFIG, type BilingualText } from "@/data/site";
 import { NEWS_ITEMS, type NewsItem } from "@/data/news";
 import { GALLERY_ITEMS, type GalleryCategory, type GalleryItem } from "@/data/gallery";
@@ -478,11 +480,22 @@ async function fetchPublicPortalDataUncached(): Promise<PublicPortalData> {
   }
 }
 
-export const getPublicPortalData = unstable_cache(
+const getCachedPortalData = unstable_cache(
   fetchPublicPortalDataUncached,
   ["public-portal-data-v1"],
-  { revalidate: 60, tags: ["portal-data"] }
+  { revalidate: 60, tags: [PORTAL_CACHE_TAG] }
 );
+
+export async function getPublicPortalData(): Promise<PublicPortalData> {
+  const cached = await redisGetJson<PublicPortalData>(PORTAL_REDIS_KEY);
+  if (cached) return cached;
+
+  const data = await getCachedPortalData();
+  if (data.source === "database") {
+    void redisSetJson(PORTAL_REDIS_KEY, data, 120);
+  }
+  return data;
+}
 
 export async function getPublicNewsArticle(slugOrId: string): Promise<NewsItem | null> {
   const staticMatch = NEWS_ITEMS.find((n) => n.slug === slugOrId);

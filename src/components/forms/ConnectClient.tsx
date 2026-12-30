@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Script from "next/script";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FileText, Calendar, Users, CheckCircle2, AlertCircle, Loader2, Phone, Mail, MapPin, Clock, ExternalLink } from "lucide-react";
@@ -36,6 +37,40 @@ export function ConnectClient() {
   const [block, setBlock] = useState(GHATAMPUR_BLOCKS[0].id);
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState(""); // honeypot
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetId = useRef<string | null>(null);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
+  useEffect(() => {
+    if (!turnstileSiteKey) return;
+    const renderWidget = () => {
+      const w = window as unknown as {
+        turnstile?: {
+          render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+          remove: (id: string) => void;
+        };
+      };
+      if (!w.turnstile || !turnstileRef.current || turnstileWidgetId.current) return;
+      turnstileWidgetId.current = w.turnstile.render(turnstileRef.current, {
+        sitekey: turnstileSiteKey,
+        theme: "light",
+        callback: (token: string) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+        "error-callback": () => setTurnstileToken(""),
+      });
+    };
+    renderWidget();
+    const timer = window.setInterval(renderWidget, 300);
+    return () => {
+      window.clearInterval(timer);
+      const w = window as unknown as { turnstile?: { remove: (id: string) => void } };
+      if (turnstileWidgetId.current && w.turnstile) {
+        w.turnstile.remove(turnstileWidgetId.current);
+        turnstileWidgetId.current = null;
+      }
+    };
+  }, [turnstileSiteKey]);
 
   // Tab-specific fields
   const [villageWard, setVillageWard] = useState("");
@@ -131,10 +166,10 @@ export function ConnectClient() {
     const endpoint = `/api/${tab}`;
     const payload =
       tab === "grievance"
-        ? { fullName, phone, email, block, villageWard, category, description, consent, website }
+        ? { fullName, phone, email, block, villageWard, category, description, consent, website, turnstileToken }
         : tab === "appointment"
-          ? { fullName, phone, email, block, preferredDate, purpose, consent, website }
-          : { fullName, phone, email, block, ageGroup, interestArea, consent, website };
+          ? { fullName, phone, email, block, preferredDate, purpose, consent, website, turnstileToken }
+          : { fullName, phone, email, block, ageGroup, interestArea, consent, website, turnstileToken };
 
     try {
       const res = await fetch(endpoint, {
@@ -175,6 +210,11 @@ export function ConnectClient() {
         setPurpose("");
         setPreferredDate("");
         setConsent(false);
+        setTurnstileToken("");
+        const w = window as unknown as { turnstile?: { reset: (id: string) => void } };
+        if (turnstileWidgetId.current && w.turnstile) {
+          w.turnstile.reset(turnstileWidgetId.current);
+        }
       }
     } catch {
       setErrorMsg(
@@ -555,6 +595,16 @@ export function ConnectClient() {
                 </Link>
               </span>
             </label>
+
+            {turnstileSiteKey && (
+              <>
+                <Script
+                  src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+                  strategy="lazyOnload"
+                />
+                <div ref={turnstileRef} className="min-h-[65px]" />
+              </>
+            )}
 
             <button
               type="submit"
