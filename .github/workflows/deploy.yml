@@ -72,11 +72,11 @@ jobs:
             exit 1
           fi
           sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
-          sshpass -e scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P "$SSH_PORT" standalone.tar.gz "$SSH_USER@$SSH_HOST:/tmp/saroj-kureel-standalone.tar.gz"
-          sshpass -e ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
-            "tar -xzf /tmp/saroj-kureel-standalone.tar.gz --exclude='.env' --no-same-owner --overwrite -C '$APP_DIR' && \
-             rm -f /tmp/saroj-kureel-standalone.tar.gz && \
-             sudo /usr/sbin/service '$SERVICE_NAME' restart && \
+          SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p $SSH_PORT"
+          sshpass -e ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" \
+            "tar -xzf - --exclude='.env' --no-same-owner --overwrite -C '$APP_DIR'" < standalone.tar.gz
+          sshpass -e ssh $SSH_OPTS "$SSH_USER@$SSH_HOST" \
+            "sudo /usr/sbin/service '$SERVICE_NAME' restart && \
              sleep 4 && \
              sudo /usr/sbin/service '$SERVICE_NAME' status --no-pager && \
              curl -fsS -o /dev/null -w 'HEALTH: HTTP %{http_code}\n' http://127.0.0.1:4036/"
