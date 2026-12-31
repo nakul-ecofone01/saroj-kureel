@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, Award, User } from "lucide-react";
 import { usePortal } from "@/components/providers/PortalProviders";
 import { resolveSettingText, usePortalData } from "@/components/providers/PortalDataContext";
 import { SITE_CONFIG } from "@/data/site";
-
-type AboutTab = "profile" | "family";
 
 function MemberPortrait({
   src,
@@ -47,24 +45,6 @@ function MemberPortrait({
 export default function AboutPage() {
   const { locale } = usePortal();
   const { settings, familyBackground: fam } = usePortalData();
-  const [activeTab, setActiveTab] = useState<AboutTab>("profile");
-
-  useEffect(() => {
-    const syncFromHash = () => {
-      if (window.location.hash === "#family") {
-        setActiveTab("family");
-      }
-    };
-    syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
-  }, []);
-
-  const switchTab = (tab: AboutTab) => {
-    setActiveTab(tab);
-    const nextUrl = tab === "family" ? "#family" : window.location.pathname;
-    window.history.replaceState(null, "", nextUrl);
-  };
 
   const candidateName = resolveSettingText(settings.mlaName, SITE_CONFIG.candidateName, locale);
   const constituency = resolveSettingText(settings.constituency, SITE_CONFIG.constituency, locale);
@@ -74,68 +54,21 @@ export default function AboutPage() {
 
   return (
     <div className="bg-white">
-      {/* Page Hero with right-aligned Family Background tab */}
+      {/* Page Hero */}
       <section className="bg-navy-900 text-white py-10 lg:py-14">
         <div className="w-full px-4 sm:px-8 lg:px-12">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-[#FFC58A]">
-                {locale === "hi" ? "जीवनी एवं विधानसभा प्रतिनिधित्व" : "Biography & Legislative Profile"}
-              </p>
-              <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{candidateName}</h1>
-              <p className="mt-2 text-base text-white/85">
-                {SITE_CONFIG.designation[locale]} — {constituency}, {SITE_CONFIG.district[locale]}
-              </p>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label={locale === "hi" ? "परिचय अनुभाग" : "Profile sections"}
-              className="inline-flex w-full shrink-0 rounded-lg border border-white/20 bg-white/10 p-1 sm:w-auto"
-            >
-              <button
-                type="button"
-                role="tab"
-                id="tab-profile"
-                aria-selected={activeTab === "profile"}
-                aria-controls="panel-profile"
-                onClick={() => switchTab("profile")}
-                className={`flex-1 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors sm:flex-none whitespace-nowrap ${
-                  activeTab === "profile"
-                    ? "bg-white text-navy-900"
-                    : "text-white/90 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                {locale === "hi" ? "विधायक परिचय" : "MLA Profile"}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="tab-family"
-                aria-selected={activeTab === "family"}
-                aria-controls="panel-family"
-                onClick={() => switchTab("family")}
-                className={`flex-1 rounded-md px-5 py-2.5 text-sm font-semibold transition-colors sm:flex-none whitespace-nowrap ${
-                  activeTab === "family"
-                    ? "bg-saffron-700 text-white"
-                    : "text-white/90 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                {locale === "hi" ? fam.headingHi : fam.headingEn}
-              </button>
-            </div>
-          </div>
+          <p className="text-sm font-semibold text-[#FFC58A]">
+            {locale === "hi" ? "जीवनी एवं विधानसभा प्रतिनिधित्व" : "Biography & Legislative Profile"}
+          </p>
+          <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{candidateName}</h1>
+          <p className="mt-2 text-base text-white/85">
+            {SITE_CONFIG.designation[locale]} — {constituency}, {SITE_CONFIG.district[locale]}
+          </p>
         </div>
       </section>
 
-      {/* Tab 1: MLA Profile */}
-      {activeTab === "profile" ? (
-        <section
-          id="panel-profile"
-          role="tabpanel"
-          aria-labelledby="tab-profile"
-          className="w-full px-4 py-10 sm:px-8 lg:px-12 lg:py-12"
-        >
+      {/* Main Profile Split */}
+      <section className="w-full px-4 py-10 sm:px-8 lg:px-12 lg:py-12">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-4 space-y-6">
               <div className="portal-card overflow-hidden">
@@ -225,69 +158,9 @@ export default function AboutPage() {
             </div>
           </div>
 
-          {/* Full-Width Electoral Timeline */}
-          <div className="mt-10 border-t border-border-subtle pt-8">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-saffron-700" aria-hidden="true" />
-                <h2 className="text-2xl font-bold text-navy-900">
-                  {locale === "hi" ? "निर्वाचन यात्रा (सार्वजनिक रिकॉर्ड)" : "Electoral Journey (Public Record)"}
-                </h2>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/connect?tab=grievance"
-                  className="inline-flex items-center gap-2 rounded-lg bg-saffron-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-900 transition-colors"
-                >
-                  <span>{locale === "hi" ? "जनसमस्या दर्ज करें" : "Submit Grievance"}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/party-leadership#constitution"
-                  className="inline-flex items-center gap-2 rounded-lg border border-navy-900/25 px-5 py-2.5 text-sm font-semibold text-navy-900 hover:bg-surface-muted transition-colors"
-                >
-                  {locale === "hi" ? "अपना दल (एस) नेतृत्व एवं संविधान देखें" : "View Apna Dal (S) Leadership & Constitution"}
-                </Link>
-              </div>
-            </div>
-
-            <div className="mt-5 grid gap-4 md:grid-cols-3">
-              {SITE_CONFIG.electoralHistory.map((item) => (
-                <div
-                  key={item.year}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-border-subtle border-t-4 border-t-saffron-500 bg-white p-5"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded bg-navy-900 px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
-                        {item.year}
-                      </span>
-                      <span className="rounded-full bg-saffron-50 px-3 py-1 text-xs font-semibold text-saffron-700">
-                        {item.party[locale]}
-                      </span>
-                    </div>
-                    <div className="mt-3 text-sm font-bold text-navy-900">
-                      {item.result[locale]}
-                    </div>
-                    <p className="mt-1.5 text-sm text-text-secondary">
-                      {item.detail[locale]}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : (
-        /* Tab 2: Family Background (पारिवारिक पृष्ठभूमि:) */
-        <section
-          id="panel-family"
-          role="tabpanel"
-          aria-labelledby="tab-family"
-          className="w-full px-4 py-10 sm:px-8 lg:px-12 lg:py-12"
-        >
-          <div className="border-b-2 border-navy-900 pb-4">
+          {/* Family Background (पारिवारिक पृष्ठभूमि:) directly below MLA bio */}
+        <div id="family" className="mt-12 border-t-2 border-navy-900 pt-10 scroll-mt-24">
+          <div className="border-b border-border-subtle pb-4">
             <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
               {locale === "hi" ? `${fam.headingHi}:` : `${fam.headingEn}:`}
             </h2>
@@ -334,7 +207,6 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              {/* Parliamentary & Legislative Record Table */}
               <div>
                 <h4 className="mb-3 text-base font-bold text-navy-900 sm:text-lg">
                   {locale === "hi"
@@ -380,7 +252,6 @@ export default function AboutPage() {
                 </div>
               </div>
 
-              {/* Three-column archival life breakdown (clean hairlines, no card soup) */}
               <div className="grid gap-6 border-t border-border-subtle pt-6 md:grid-cols-3">
                 <div>
                   <h4 className="text-sm font-bold text-navy-900 sm:text-base">
@@ -467,8 +338,62 @@ export default function AboutPage() {
               </ul>
             </div>
           </article>
+        </div>
+
+        {/* Full-Width Electoral Timeline */}
+          <div className="mt-10 border-t border-border-subtle pt-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <Award className="h-5 w-5 text-saffron-700" aria-hidden="true" />
+                <h2 className="text-2xl font-bold text-navy-900">
+                  {locale === "hi" ? "निर्वाचन यात्रा (सार्वजनिक रिकॉर्ड)" : "Electoral Journey (Public Record)"}
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/connect?tab=grievance"
+                  className="inline-flex items-center gap-2 rounded-lg bg-saffron-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-900 transition-colors"
+                >
+                  <span>{locale === "hi" ? "जनसमस्या दर्ज करें" : "Submit Grievance"}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/party-leadership#constitution"
+                  className="inline-flex items-center gap-2 rounded-lg border border-navy-900/25 px-5 py-2.5 text-sm font-semibold text-navy-900 hover:bg-surface-muted transition-colors"
+                >
+                  {locale === "hi" ? "अपना दल (एस) नेतृत्व एवं संविधान देखें" : "View Apna Dal (S) Leadership & Constitution"}
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-4 md:grid-cols-3">
+              {SITE_CONFIG.electoralHistory.map((item) => (
+                <div
+                  key={item.year}
+                  className="flex flex-col justify-between gap-3 rounded-lg border border-border-subtle border-t-4 border-t-saffron-500 bg-white p-5"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded bg-navy-900 px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
+                        {item.year}
+                      </span>
+                      <span className="rounded-full bg-saffron-50 px-3 py-1 text-xs font-semibold text-saffron-700">
+                        {item.party[locale]}
+                      </span>
+                    </div>
+                    <div className="mt-3 text-sm font-bold text-navy-900">
+                      {item.result[locale]}
+                    </div>
+                    <p className="mt-1.5 text-sm text-text-secondary">
+                      {item.detail[locale]}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
-      )}
     </div>
   );
 }
