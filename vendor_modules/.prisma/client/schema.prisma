@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  name      String
+  lastLogin DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model NewsItem {
+  id        String   @id @default(cuid())
+  slug      String?  @unique
+  title     String
+  titleHi   String?
+  category  String
+  body      String
+  bodyHi    String?
+  imageUrl  String?
+  date      DateTime
+  isNew     Boolean  @default(false)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Grievance {
+  id        String   @id @default(cuid())
+  ticketNo  String   @unique
+  name      String
+  phone     String
+  email     String?
+  village   String?
+  category  String
+  subject   String
+  details   String
+  status    String   @default("new") // new | in_progress | resolved | closed
+  adminNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GalleryItem {
+  id        String   @id @default(cuid())
+  title     String
+  titleHi   String?
+  category  String
+  url       String
+  date      DateTime
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Leader {
+  id        String  @id @default(cuid())
+  name      String
+  nameHi    String?
+  role      String
+  roleHi    String?
+  bio       String
+  bioHi     String?
+  photoUrl  String?
+  kind      String  @default("party") // nda | party
+  sortOrder Int     @default(0)
+}
+
+model Appointment {
+  id        String   @id @default(cuid())
+  ticketNo  String?  @unique
+  name      String
+  phone     String
+  email     String?
+  village   String?
+  purpose   String
+  preferred DateTime
+  status    String   @default("pending") // pending | approved | done | declined
+  adminNote String?
+  createdAt DateTime @default(now())
+}
+
+model Volunteer {
+  id        String   @id @default(cuid())
+  ticketNo  String?  @unique
+  name      String
+  phone     String
+  email     String?
+  village   String?
+  booth     String?
+  skill     String?
+  status    String   @default("new") // new | contacted | active
+  createdAt DateTime @default(now())
+}
+
+model SiteSetting {
+  key   String @id
+  value String
+}
+
+model MediaAsset {
+  filename  String   @id
+  mimeType  String
+  sizeBytes Int
+  data      Bytes
+  createdAt DateTime @default(now())
+}
