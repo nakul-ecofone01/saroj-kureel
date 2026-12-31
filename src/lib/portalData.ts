@@ -6,6 +6,11 @@ import { SITE_CONFIG, type BilingualText } from "@/data/site";
 import { NEWS_ITEMS, type NewsItem } from "@/data/news";
 import { GALLERY_ITEMS, type GalleryCategory, type GalleryItem } from "@/data/gallery";
 import { NDA_LEADERS, PARTY_LEADERS, type PartyLeader } from "@/data/leaders";
+import {
+  DEFAULT_FAMILY_BACKGROUND,
+  mergeFamilyBackground,
+  type FamilyBackgroundData,
+} from "@/data/family";
 import { toDateInputValue } from "./adminFormat";
 
 export interface LiveSiteSettings {
@@ -77,6 +82,7 @@ export interface PublicPortalData {
   districtIssues: PublicDistrictIssue[];
   timelineImages: Record<string, string>;
   timelineOverrides: Record<string, TimelineOverride>;
+  familyBackground: FamilyBackgroundData;
   settings: LiveSiteSettings;
 }
 
@@ -221,6 +227,7 @@ export function getStaticPortalData(): PublicPortalData {
     districtIssues: STATIC_DISTRICT_ISSUES,
     timelineImages: {},
     timelineOverrides: {},
+    familyBackground: DEFAULT_FAMILY_BACKGROUND,
     settings: defaultSettings(),
   };
 }
@@ -389,23 +396,20 @@ async function fetchPublicPortalDataUncached(): Promise<PublicPortalData> {
     const base = fallback.settings;
     const rawWa = settingsMap.whatsapp || base.whatsappHref;
 
-    const districtIssues: PublicDistrictIssue[] =
-      grievanceRows.length > 0
-        ? grievanceRows.map((g) => ({
-            id: g.id,
-            ticketNo: g.ticketNo,
-            village: g.village || "218 Ghatampur",
-            category: g.category,
-            subject: g.subject,
-            status:
-              g.status === "resolved" || g.status === "in_progress" ? g.status : "new",
-            resolutionNote:
-              g.status === "resolved" || g.status === "in_progress"
-                ? g.adminNote
-                : null,
-            date: toDateInputValue(g.updatedAt),
-          }))
-        : fallback.districtIssues;
+    const districtIssues: PublicDistrictIssue[] = grievanceRows.map((g) => ({
+      id: g.id,
+      ticketNo: g.ticketNo,
+      village: g.village || "218 Ghatampur",
+      category: g.category,
+      subject: g.subject,
+      status:
+        g.status === "resolved" || g.status === "in_progress" ? g.status : "new",
+      resolutionNote:
+        g.status === "resolved" || g.status === "in_progress"
+          ? g.adminNote
+          : null,
+      date: toDateInputValue(g.updatedAt),
+    }));
 
     let timelineImages: Record<string, string> = {};
     if (settingsMap.timelineImages) {
@@ -444,6 +448,7 @@ async function fetchPublicPortalDataUncached(): Promise<PublicPortalData> {
       districtIssues,
       timelineImages,
       timelineOverrides,
+      familyBackground: mergeFamilyBackground(settingsMap.familyBackground),
       settings: {
         mlaName: settingsMap.mlaName || base.mlaName,
         constituency: settingsMap.constituency || base.constituency,

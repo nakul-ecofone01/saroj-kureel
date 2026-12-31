@@ -21,6 +21,7 @@ const ALLOWED_KEYS = new Set([
   "defaultLanguage",
   "timelineImages",
   "timelineOverrides",
+  "familyBackground",
   "heroBannerUrl",
   "aboutPhotoUrl",
   "constituencyPhotoUrl",

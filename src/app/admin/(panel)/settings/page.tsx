@@ -5,6 +5,11 @@ import Image from "next/image";
 import { adminJson } from "@/lib/adminApiClient";
 import { useAdminLang } from "@/components/admin/LangProvider";
 import { PageHead } from "@/components/admin/AdminUi";
+import {
+  DEFAULT_FAMILY_BACKGROUND,
+  mergeFamilyBackground,
+  type FamilyBackgroundData,
+} from "@/data/family";
 
 const DEFAULT_VALUES: Record<string, string> = {
   mlaName: "Smt. Saroj Kureel",
@@ -38,6 +43,7 @@ const DEFAULT_VALUES: Record<string, string> = {
 export default function AdminSettingsPage() {
   const { setLang, t } = useAdminLang();
   const [form, setForm] = useState<Record<string, string>>(DEFAULT_VALUES);
+  const [family, setFamily] = useState<FamilyBackgroundData>(DEFAULT_FAMILY_BACKGROUND);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState("");
@@ -46,7 +52,10 @@ export default function AdminSettingsPage() {
 
   useEffect(() => {
     adminJson<Record<string, string>>("/api/settings")
-      .then((data) => setForm({ ...DEFAULT_VALUES, ...data }))
+      .then((data) => {
+        setForm({ ...DEFAULT_VALUES, ...data });
+        setFamily(mergeFamilyBackground(data.familyBackground));
+      })
       .catch((err) => setError(err instanceof Error ? err.message : t.common.errorGeneric))
       .finally(() => setLoading(false));
   }, [t.common.errorGeneric]);
@@ -55,16 +64,43 @@ export default function AdminSettingsPage() {
     setForm((prev) => ({ ...prev, [k]: v }));
   }
 
+  async function uploadFile(file: File): Promise<string> {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await adminJson<{ url: string }>("/api/upload", { method: "POST", body: fd });
+    return res.url;
+  }
+
   async function handleImageUpload(settingKey: string, e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingKey(settingKey);
     setError("");
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await adminJson<{ url: string }>("/api/upload", { method: "POST", body: fd });
-      setKey(settingKey, res.url);
+      const url = await uploadFile(file);
+      setKey(settingKey, url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.common.errorGeneric);
+    } finally {
+      setUploadingKey(null);
+    }
+  }
+
+  async function handleFamilyPhotoUpload(
+    member: "fatherInLaw" | "husband",
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const key = `family-${member}`;
+    setUploadingKey(key);
+    setError("");
+    try {
+      const url = await uploadFile(file);
+      setFamily((prev) => ({
+        ...prev,
+        [member]: { ...prev[member], photoUrl: url },
+      }));
     } catch (err) {
       setError(err instanceof Error ? err.message : t.common.errorGeneric);
     } finally {
@@ -77,11 +113,16 @@ export default function AdminSettingsPage() {
     setSaving(true);
     setError("");
     try {
+      const payload = {
+        ...form,
+        familyBackground: JSON.stringify(family),
+      };
       const updated = await adminJson<Record<string, string>>("/api/settings", {
         method: "PUT",
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       setForm({ ...DEFAULT_VALUES, ...updated });
+      setFamily(mergeFamilyBackground(updated.familyBackground));
       if (updated.defaultLanguage === "en" || updated.defaultLanguage === "hi") {
         setLang(updated.defaultLanguage);
       }
@@ -413,6 +454,525 @@ export default function AdminSettingsPage() {
                   value={form.victoryMargin}
                   onChange={(e) => setKey("victoryMargin", e.target.value)}
                 />
+              </div>
+            </div>
+          </section>
+
+          {/* Section 5: Family Background (पारिवारिक पृष्ठभूमि) */}
+          <section className="card">
+            <div className="sec-head">
+              <h2>पारिवारिक पृष्ठभूमि / Family Background (/about)</h2>
+            </div>
+
+            <div className="form-row-2">
+              <div className="field">
+                <label htmlFor="fam-heading-hi">Tab & Section Heading (HI)</label>
+                <input
+                  id="fam-heading-hi"
+                  className="input"
+                  value={family.headingHi}
+                  onChange={(e) => setFamily((p) => ({ ...p, headingHi: e.target.value }))}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="fam-heading-en">Tab & Section Heading (EN)</label>
+                <input
+                  id="fam-heading-en"
+                  className="input"
+                  value={family.headingEn}
+                  onChange={(e) => setFamily((p) => ({ ...p, headingEn: e.target.value }))}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="fam-intro-hi">Intro Line (HI)</label>
+                <textarea
+                  id="fam-intro-hi"
+                  className="textarea"
+                  value={family.introHi}
+                  onChange={(e) => setFamily((p) => ({ ...p, introHi: e.target.value }))}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="fam-intro-en">Intro Line (EN)</label>
+                <textarea
+                  id="fam-intro-en"
+                  className="textarea"
+                  value={family.introEn}
+                  onChange={(e) => setFamily((p) => ({ ...p, introEn: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            {/* Father-in-law: Late Jwala Prasad Kureel */}
+            <div style={{ borderTop: "1px solid var(--rule)", paddingTop: 16, marginTop: 8 }}>
+              <h3 style={{ margin: "0 0 12px", fontSize: "0.95rem", color: "var(--navy)" }}>
+                1. {family.fatherInLaw.relationHi} — {family.fatherInLaw.nameHi}
+              </h3>
+              <div className="form-row-2" style={{ alignItems: "start" }}>
+                <div className="photo-card" style={{ maxWidth: 260 }}>
+                  <div className="photo-thumb" style={{ aspectRatio: "3 / 4" }}>
+                    {family.fatherInLaw.photoUrl ? (
+                      <Image
+                        src={family.fatherInLaw.photoUrl}
+                        alt={family.fatherInLaw.nameHi}
+                        fill
+                        unoptimized
+                        style={{ objectFit: "cover", objectPosition: "top" }}
+                      />
+                    ) : null}
+                  </div>
+                  <div style={{ padding: "10px 12px", display: "grid", gap: 8 }}>
+                    <input
+                      className="input"
+                      style={{ minHeight: 34, fontSize: "0.78rem" }}
+                      value={family.fatherInLaw.photoUrl}
+                      placeholder="Photo URL or upload"
+                      onChange={(e) =>
+                        setFamily((p) => ({
+                          ...p,
+                          fatherInLaw: { ...p.fatherInLaw, photoUrl: e.target.value },
+                        }))
+                      }
+                    />
+                    <label className="btn btn-sm">
+                      {uploadingKey === "family-fatherInLaw"
+                        ? t.common.uploading
+                        : t.common.uploadChoose}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        onChange={(e) => handleFamilyPhotoUpload("fatherInLaw", e)}
+                        style={{ display: "none" }}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div style={{ display: "grid", gap: 10 }}>
+                  <div className="form-row-2">
+                    <div className="field" style={{ marginBottom: 0 }}>
+                      <label htmlFor="fil-rel-hi">Relation (HI)</label>
+                      <input
+                        id="fil-rel-hi"
+                        className="input"
+                        value={family.fatherInLaw.relationHi}
+                        onChange={(e) =>
+                          setFamily((p) => ({
+                            ...p,
+                            fatherInLaw: { ...p.fatherInLaw, relationHi: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="field" style={{ marginBottom: 0 }}>
+                      <label htmlFor="fil-rel-en">Relation (EN)</label>
+                      <input
+                        id="fil-rel-en"
+                        className="input"
+                        value={family.fatherInLaw.relationEn}
+                        onChange={(e) =>
+                          setFamily((p) => ({
+                            ...p,
+                            fatherInLaw: { ...p.fatherInLaw, relationEn: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="field" style={{ marginBottom: 0 }}>
+                      <label htmlFor="fil-name-hi">Name (HI)</label>
+                      <input
+                        id="fil-name-hi"
+                        className="input"
+                        value={family.fatherInLaw.nameHi}
+                        onChange={(e) =>
+                          setFamily((p) => ({
+                            ...p,
+                            fatherInLaw: { ...p.fatherInLaw, nameHi: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="field" style={{ marginBottom: 0 }}>
+                      <label htmlFor="fil-name-en">Name (EN)</label>
+                      <input
+                        id="fil-name-en"
+                        className="input"
+                        value={family.fatherInLaw.nameEn}
+                        onChange={(e) =>
+                          setFamily((p) => ({
+                            ...p,
+                            fatherInLaw: { ...p.fatherInLaw, nameEn: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="fil-sub-hi">Designation / Subtitle (HI)</label>
+                    <input
+                      id="fil-sub-hi"
+                      className="input"
+                      value={family.fatherInLaw.subtitleHi}
+                      onChange={(e) =>
+                        setFamily((p) => ({
+                          ...p,
+                          fatherInLaw: { ...p.fatherInLaw, subtitleHi: e.target.value },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="fil-sub-en">Designation / Subtitle (EN)</label>
+                    <input
+                      id="fil-sub-en"
+                      className="input"
+                      value={family.fatherInLaw.subtitleEn}
+                      onChange={(e) =>
+                        setFamily((p) => ({
+                          ...p,
+                          fatherInLaw: { ...p.fatherInLaw, subtitleEn: e.target.value },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="fil-meta-hi">Birth / Dates Line (HI)</label>
+                    <input
+                      id="fil-meta-hi"
+                      className="input"
+                      value={family.fatherInLaw.metaLineHi}
+                      onChange={(e) =>
+                        setFamily((p) => ({
+                          ...p,
+                          fatherInLaw: { ...p.fatherInLaw, metaLineHi: e.target.value },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="fil-meta-en">Birth / Dates Line (EN)</label>
+                    <input
+                      id="fil-meta-en"
+                      className="input"
+                      value={family.fatherInLaw.metaLineEn}
+                      onChange={(e) =>
+                        setFamily((p) => ({
+                          ...p,
+                          fatherInLaw: { ...p.fatherInLaw, metaLineEn: e.target.value },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-row-2" style={{ marginTop: 12 }}>
+                <div className="field">
+                  <label htmlFor="fil-sum-hi">Biography Summary (HI)</label>
+                  <textarea
+                    id="fil-sum-hi"
+                    className="textarea"
+                    value={family.fatherInLaw.summaryHi}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        fatherInLaw: { ...p.fatherInLaw, summaryHi: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="fil-sum-en">Biography Summary (EN)</label>
+                  <textarea
+                    id="fil-sum-en"
+                    className="textarea"
+                    value={family.fatherInLaw.summaryEn}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        fatherInLaw: { ...p.fatherInLaw, summaryEn: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="fil-pos-hi">Social & Org Roles (HI — one per line)</label>
+                  <textarea
+                    id="fil-pos-hi"
+                    className="textarea"
+                    value={family.fatherInLaw.positionsHi.join("\n")}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        fatherInLaw: {
+                          ...p.fatherInLaw,
+                          positionsHi: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
+                        },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="fil-pos-en">Social & Org Roles (EN — one per line)</label>
+                  <textarea
+                    id="fil-pos-en"
+                    className="textarea"
+                    value={family.fatherInLaw.positionsEn.join("\n")}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        fatherInLaw: {
+                          ...p.fatherInLaw,
+                          positionsEn: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
+                        },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="fil-leg-hi">Education, Literature & Legacy (HI — one per line)</label>
+                  <textarea
+                    id="fil-leg-hi"
+                    className="textarea"
+                    value={family.fatherInLaw.legacyHi.join("\n")}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        fatherInLaw: {
+                          ...p.fatherInLaw,
+                          legacyHi: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
+                        },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="fil-leg-en">Education, Literature & Legacy (EN — one per line)</label>
+                  <textarea
+                    id="fil-leg-en"
+                    className="textarea"
+                    value={family.fatherInLaw.legacyEn.join("\n")}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        fatherInLaw: {
+                          ...p.fatherInLaw,
+                          legacyEn: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
+                        },
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Husband: Retd. Er. Satya Prakash Kureel */}
+            <div style={{ borderTop: "1px solid var(--rule)", paddingTop: 16, marginTop: 8 }}>
+              <h3 style={{ margin: "0 0 12px", fontSize: "0.95rem", color: "var(--navy)" }}>
+                2. {family.husband.relationHi} — {family.husband.nameHi}
+              </h3>
+              <div className="form-row-2" style={{ alignItems: "start" }}>
+                <div className="photo-card" style={{ maxWidth: 260 }}>
+                  <div
+                    className="photo-thumb"
+                    style={{
+                      aspectRatio: "3 / 4",
+                      display: "grid",
+                      placeItems: "center",
+                      color: "var(--ink-soft)",
+                      fontSize: "0.8rem",
+                    }}
+                  >
+                    {family.husband.photoUrl ? (
+                      <Image
+                        src={family.husband.photoUrl}
+                        alt={family.husband.nameHi}
+                        fill
+                        unoptimized
+                        style={{ objectFit: "cover", objectPosition: "top" }}
+                      />
+                    ) : (
+                      <span>No photo uploaded</span>
+                    )}
+                  </div>
+                  <div style={{ padding: "10px 12px", display: "grid", gap: 8 }}>
+                    <input
+                      className="input"
+                      style={{ minHeight: 34, fontSize: "0.78rem" }}
+                      value={family.husband.photoUrl}
+                      placeholder="Photo URL or upload"
+                      onChange={(e) =>
+                        setFamily((p) => ({
+                          ...p,
+                          husband: { ...p.husband, photoUrl: e.target.value },
+                        }))
+                      }
+                    />
+                    <label className="btn btn-sm">
+                      {uploadingKey === "family-husband" ? t.common.uploading : t.common.uploadChoose}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        onChange={(e) => handleFamilyPhotoUpload("husband", e)}
+                        style={{ display: "none" }}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div style={{ display: "grid", gap: 10 }}>
+                  <div className="form-row-2">
+                    <div className="field" style={{ marginBottom: 0 }}>
+                      <label htmlFor="hub-rel-hi">Relation (HI)</label>
+                      <input
+                        id="hub-rel-hi"
+                        className="input"
+                        value={family.husband.relationHi}
+                        onChange={(e) =>
+                          setFamily((p) => ({
+                            ...p,
+                            husband: { ...p.husband, relationHi: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="field" style={{ marginBottom: 0 }}>
+                      <label htmlFor="hub-rel-en">Relation (EN)</label>
+                      <input
+                        id="hub-rel-en"
+                        className="input"
+                        value={family.husband.relationEn}
+                        onChange={(e) =>
+                          setFamily((p) => ({
+                            ...p,
+                            husband: { ...p.husband, relationEn: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="field" style={{ marginBottom: 0 }}>
+                      <label htmlFor="hub-name-hi">Name (HI)</label>
+                      <input
+                        id="hub-name-hi"
+                        className="input"
+                        value={family.husband.nameHi}
+                        onChange={(e) =>
+                          setFamily((p) => ({
+                            ...p,
+                            husband: { ...p.husband, nameHi: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="field" style={{ marginBottom: 0 }}>
+                      <label htmlFor="hub-name-en">Name (EN)</label>
+                      <input
+                        id="hub-name-en"
+                        className="input"
+                        value={family.husband.nameEn}
+                        onChange={(e) =>
+                          setFamily((p) => ({
+                            ...p,
+                            husband: { ...p.husband, nameEn: e.target.value },
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="hub-sub-hi">Designation / Subtitle (HI)</label>
+                    <input
+                      id="hub-sub-hi"
+                      className="input"
+                      value={family.husband.subtitleHi}
+                      onChange={(e) =>
+                        setFamily((p) => ({
+                          ...p,
+                          husband: { ...p.husband, subtitleHi: e.target.value },
+                        }))
+                      }
+                    />
+                  </div>
+                  <div className="field" style={{ marginBottom: 0 }}>
+                    <label htmlFor="hub-sub-en">Designation / Subtitle (EN)</label>
+                    <input
+                      id="hub-sub-en"
+                      className="input"
+                      value={family.husband.subtitleEn}
+                      onChange={(e) =>
+                        setFamily((p) => ({
+                          ...p,
+                          husband: { ...p.husband, subtitleEn: e.target.value },
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-row-2" style={{ marginTop: 12 }}>
+                <div className="field">
+                  <label htmlFor="hub-sum-hi">Biography Summary (HI)</label>
+                  <textarea
+                    id="hub-sum-hi"
+                    className="textarea"
+                    value={family.husband.summaryHi}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        husband: { ...p.husband, summaryHi: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="hub-sum-en">Biography Summary (EN)</label>
+                  <textarea
+                    id="hub-sum-en"
+                    className="textarea"
+                    value={family.husband.summaryEn}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        husband: { ...p.husband, summaryEn: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="field" style={{ marginBottom: 0 }}>
+                  <label htmlFor="hub-hl-hi">Key Points (HI — one per line)</label>
+                  <textarea
+                    id="hub-hl-hi"
+                    className="textarea"
+                    value={family.husband.highlightsHi.join("\n")}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        husband: {
+                          ...p.husband,
+                          highlightsHi: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
+                        },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="field" style={{ marginBottom: 0 }}>
+                  <label htmlFor="hub-hl-en">Key Points (EN — one per line)</label>
+                  <textarea
+                    id="hub-hl-en"
+                    className="textarea"
+                    value={family.husband.highlightsEn.join("\n")}
+                    onChange={(e) =>
+                      setFamily((p) => ({
+                        ...p,
+                        husband: {
+                          ...p.husband,
+                          highlightsEn: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean),
+                        },
+                      }))
+                    }
+                  />
+                </div>
               </div>
             </div>
           </section>

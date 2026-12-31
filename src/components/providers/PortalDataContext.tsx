@@ -5,6 +5,7 @@ import { SITE_CONFIG, type BilingualText, type Locale } from "@/data/site";
 import { NEWS_ITEMS } from "@/data/news";
 import { GALLERY_ITEMS } from "@/data/gallery";
 import { NDA_LEADERS, PARTY_LEADERS } from "@/data/leaders";
+import { DEFAULT_FAMILY_BACKGROUND } from "@/data/family";
 import type { LiveSiteSettings, PublicPortalData } from "@/lib/portalData";
 
 const FALLBACK_PORTAL_DATA: PublicPortalData = {
@@ -16,6 +17,7 @@ const FALLBACK_PORTAL_DATA: PublicPortalData = {
   districtIssues: [],
   timelineImages: {},
   timelineOverrides: {},
+  familyBackground: DEFAULT_FAMILY_BACKGROUND,
   settings: {
     mlaName: SITE_CONFIG.candidateName.en,
     constituency: SITE_CONFIG.constituency.en,
